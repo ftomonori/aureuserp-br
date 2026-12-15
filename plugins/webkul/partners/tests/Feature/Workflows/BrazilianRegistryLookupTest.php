@@ -244,3 +244,11 @@ it('shows country names in the user language', function () {
     expect(CountryName::for($brazil))->toBe('Brasil')
         ->and(CountryName::options()[$brazil->id])->toBe('Brasil');
 });
+
+it('has every Brazilian label translated', function (string $locale) {
+    app()->setLocale($locale);
+
+    foreach (['cpf', 'cnpj', 'cep', 'foreign-contact'] as $key) {
+        expect(__("partners::brazil/document.{$key}"))->not->toStartWith('partners::');
+    }
+})->with(['pt_BR', 'en', 'es', 'fr', 'ar']);

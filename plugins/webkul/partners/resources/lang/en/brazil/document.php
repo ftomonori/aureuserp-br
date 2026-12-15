@@ -3,6 +3,7 @@
 return [
     'cpf'  => 'CPF',
     'cnpj' => 'CNPJ',
+    'cep'  => 'CEP',
 
     'foreign-contact' => 'Contact outside Brazil',
 
