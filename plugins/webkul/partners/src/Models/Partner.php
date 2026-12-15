@@ -50,6 +50,7 @@ class Partner extends Authenticatable implements FilamentUser
         'job_title',
         'website',
         'tax_id',
+        'is_foreign',
         'phone',
         'mobile',
         'color',
@@ -57,6 +58,7 @@ class Partner extends Authenticatable implements FilamentUser
         'reference',
         'street1',
         'street2',
+        'neighborhood',
         'city',
         'zip',
         'state_id',
@@ -72,6 +74,7 @@ class Partner extends Authenticatable implements FilamentUser
     protected $casts = [
         'account_type' => AccountType::class,
         'is_active'    => 'boolean',
+        'is_foreign'   => 'boolean',
     ];
 
     public function getModelTitle(): string
@@ -171,7 +174,7 @@ class Partner extends Authenticatable implements FilamentUser
         static::saving(function (Partner $partner) {
             if (
                 filled($partner->tax_id)
-                && BrazilianDocument::applies($partner->account_type, $partner->country_id)
+                && BrazilianDocument::applies($partner->account_type, $partner->country_id, (bool) $partner->is_foreign)
                 && BrazilianDocument::isValid($partner->tax_id, $partner->account_type)
             ) {
                 $partner->tax_id = BrazilianDocument::format($partner->tax_id, $partner->account_type);

@@ -41,11 +41,13 @@ class PartnerRequest extends FormRequest
             'job_title'        => ['nullable', 'string', 'max:255'],
             'website'          => ['nullable', 'url', 'max:255'],
             'tax_id'           => $this->taxIdRules($isUpdate),
+            'is_foreign'       => ['sometimes', 'boolean'],
             'company_registry' => ['nullable', 'string', 'max:255'],
             'reference'        => ['nullable', 'string', 'max:255'],
             'color'            => ['nullable', 'string', 'max:7'],
             'street1'          => ['nullable', 'string', 'max:255'],
             'street2'          => ['nullable', 'string', 'max:255'],
+            'neighborhood'     => ['nullable', 'string', 'max:255'],
             'city'             => ['nullable', 'string', 'max:255'],
             'zip'              => ['nullable', 'string', 'max:20'],
             'state_id'         => ['nullable', 'integer', 'exists:states,id'],
@@ -75,9 +77,11 @@ class PartnerRequest extends FormRequest
         $countryId = $this->has('country_id') ? $this->input('country_id') : $partner?->country_id;
         $countryId = filled($countryId) && is_numeric($countryId) ? (int) $countryId : null;
 
-        $rule = new BrazilianTaxId($accountType, $countryId, $partner?->getKey());
+        $isForeign = $this->has('is_foreign') ? $this->boolean('is_foreign') : (bool) $partner?->is_foreign;
 
-        if (! BrazilianDocument::applies($accountType, $countryId)) {
+        $rule = new BrazilianTaxId($accountType, $countryId, $partner?->getKey(), $isForeign);
+
+        if (! BrazilianDocument::applies($accountType, $countryId, $isForeign)) {
             return ['nullable', 'string', 'max:255', $rule];
         }
 
@@ -146,8 +150,12 @@ class PartnerRequest extends FormRequest
                 'example'     => 'https://acme.com',
             ],
             'tax_id' => [
-                'description' => 'Tax identification number. Required for Brazilian partners (or partners without a country): a valid CPF for individuals or a valid CNPJ (numeric or alphanumeric) for companies, not used by another active partner.',
+                'description' => 'Tax identification number. Required for Brazilian partners (or partners without a country, unless is_foreign is true): a valid CPF for individuals or a valid CNPJ (numeric or alphanumeric) for companies, not used by another active partner.',
                 'example'     => '529.982.247-25',
+            ],
+            'is_foreign' => [
+                'description' => 'Contact outside Brazil. When true, the tax ID is free-form and no CPF/CNPJ rules apply.',
+                'example'     => false,
             ],
             'company_registry' => [
                 'description' => 'Company registry number (max 255 characters).',
@@ -168,6 +176,10 @@ class PartnerRequest extends FormRequest
             'street2' => [
                 'description' => 'Street address line 2 (max 255 characters).',
                 'example'     => 'Suite 100',
+            ],
+            'neighborhood' => [
+                'description' => 'Neighborhood (bairro, max 255 characters).',
+                'example'     => 'Centro',
             ],
             'city' => [
                 'description' => 'City (max 255 characters).',
