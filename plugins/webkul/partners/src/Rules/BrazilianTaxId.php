@@ -18,11 +18,12 @@ class BrazilianTaxId implements ValidationRule
         protected AccountType|string|null $accountType,
         protected ?int $countryId = null,
         protected ?int $ignorePartnerId = null,
+        protected bool $isForeign = false,
     ) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (blank($value) || ! BrazilianDocument::applies($this->accountType, $this->countryId)) {
+        if (blank($value) || ! BrazilianDocument::applies($this->accountType, $this->countryId, $this->isForeign)) {
             return;
         }
 

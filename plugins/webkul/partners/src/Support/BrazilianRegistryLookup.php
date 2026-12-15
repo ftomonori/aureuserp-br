@@ -35,7 +35,7 @@ class BrazilianRegistryLookup
     /**
      * @return array{
      *     name: ?string, trade_name: ?string, street1: ?string, street2: ?string,
-     *     city: ?string, zip: ?string, state_code: ?string, phone: ?string,
+     *     neighborhood: ?string, city: ?string, zip: ?string, state_code: ?string, phone: ?string,
      *     mobile: ?string, email: ?string, status: ?string, is_active: bool
      * }|null
      */
@@ -55,7 +55,7 @@ class BrazilianRegistryLookup
     }
 
     /**
-     * @return array{street1: ?string, street2: ?string, city: ?string, zip: string, state_code: ?string}|null
+     * @return array{street1: ?string, neighborhood: ?string, city: ?string, zip: string, state_code: ?string}|null
      */
     public static function cep(?string $cep): ?array
     {
@@ -68,11 +68,11 @@ class BrazilianRegistryLookup
         return static::remember("cep:{$cep}", function () use ($cep) {
             if ($data = static::get(static::baseUrl()."/cep/v1/{$cep}")) {
                 return [
-                    'street1'    => static::clean($data['street'] ?? null),
-                    'street2'    => static::clean($data['neighborhood'] ?? null),
-                    'city'       => static::clean($data['city'] ?? null),
-                    'zip'        => static::formatCep($cep),
-                    'state_code' => static::clean($data['state'] ?? null),
+                    'street1'      => static::clean($data['street'] ?? null),
+                    'neighborhood' => static::clean($data['neighborhood'] ?? null),
+                    'city'         => static::clean($data['city'] ?? null),
+                    'zip'          => static::formatCep($cep),
+                    'state_code'   => static::clean($data['state'] ?? null),
                 ];
             }
 
@@ -83,11 +83,11 @@ class BrazilianRegistryLookup
             }
 
             return [
-                'street1'    => static::clean($data['logradouro'] ?? null),
-                'street2'    => static::clean($data['bairro'] ?? null),
-                'city'       => static::clean($data['localidade'] ?? null),
-                'zip'        => static::formatCep($cep),
-                'state_code' => static::clean($data['uf'] ?? null),
+                'street1'      => static::clean($data['logradouro'] ?? null),
+                'neighborhood' => static::clean($data['bairro'] ?? null),
+                'city'         => static::clean($data['localidade'] ?? null),
+                'zip'          => static::formatCep($cep),
+                'state_code'   => static::clean($data['uf'] ?? null),
             ];
         });
     }
@@ -105,11 +105,6 @@ class BrazilianRegistryLookup
             ? $street.($number ? ", {$number}" : '')
             : null;
 
-        $street2 = implode(' - ', array_filter([
-            static::clean($data['complemento'] ?? null),
-            static::clean($data['bairro'] ?? null),
-        ]));
-
         $status = static::clean($data['descricao_situacao_cadastral'] ?? null);
 
         $phones = array_values(array_filter([
@@ -120,18 +115,19 @@ class BrazilianRegistryLookup
         $zip = preg_replace('/\D/', '', (string) ($data['cep'] ?? ''));
 
         return [
-            'name'       => static::clean($data['razao_social'] ?? null),
-            'trade_name' => static::clean($data['nome_fantasia'] ?? null),
-            'street1'    => $street1,
-            'street2'    => $street2 !== '' ? $street2 : null,
-            'city'       => static::clean($data['municipio'] ?? null),
-            'zip'        => strlen($zip) === 8 ? static::formatCep($zip) : null,
-            'state_code' => static::clean($data['uf'] ?? null),
-            'phone'      => $phones[0] ?? null,
-            'mobile'     => $phones[1] ?? null,
-            'email'      => filled($data['email'] ?? null) ? mb_strtolower(trim($data['email'])) : null,
-            'status'     => $status,
-            'is_active'  => $status === null || mb_strtoupper($status) === 'ATIVA',
+            'name'         => static::clean($data['razao_social'] ?? null),
+            'trade_name'   => static::clean($data['nome_fantasia'] ?? null),
+            'street1'      => $street1,
+            'street2'      => static::clean($data['complemento'] ?? null),
+            'neighborhood' => static::clean($data['bairro'] ?? null),
+            'city'         => static::clean($data['municipio'] ?? null),
+            'zip'          => strlen($zip) === 8 ? static::formatCep($zip) : null,
+            'state_code'   => static::clean($data['uf'] ?? null),
+            'phone'        => $phones[0] ?? null,
+            'mobile'       => $phones[1] ?? null,
+            'email'        => filled($data['email'] ?? null) ? mb_strtolower(trim($data['email'])) : null,
+            'status'       => $status,
+            'is_active'    => $status === null || mb_strtoupper($status) === 'ATIVA',
         ];
     }
 

@@ -160,9 +160,15 @@ class BrazilianDocument
         return in_array($value, [null, AccountType::INDIVIDUAL->value, AccountType::COMPANY->value], true);
     }
 
-    public static function applies(AccountType|string|null $accountType, ?int $countryId): bool
+    /**
+     * A partner flagged as "outside Brazil" keeps a free-form tax ID even
+     * without a country.
+     */
+    public static function applies(AccountType|string|null $accountType, ?int $countryId, bool $isForeign = false): bool
     {
-        return static::appliesToAccountType($accountType) && static::appliesToCountry($countryId);
+        return ! $isForeign
+            && static::appliesToAccountType($accountType)
+            && static::appliesToCountry($countryId);
     }
 
     /**

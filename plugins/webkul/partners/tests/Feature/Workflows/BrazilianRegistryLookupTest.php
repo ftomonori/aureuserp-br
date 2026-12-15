@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Webkul\Contact\Filament\Resources\PartnerResource\Pages\CreatePartner;
 use Webkul\Partner\Enums\AccountType;
+use Webkul\Partner\Models\Partner;
 use Webkul\Partner\Support\BrazilianRegistryLookup;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
@@ -68,16 +69,17 @@ it('maps Receita Federal CNPJ data to partner fields', function () {
     Http::fake(['brasilapi.com.br/api/cnpj/v1/11222333000181' => Http::response(brasilApiCnpj())]);
 
     expect(BrazilianRegistryLookup::cnpj('11.222.333/0001-81'))->toMatchArray([
-        'name'       => 'EMPRESA EXEMPLO LTDA',
-        'street1'    => 'RUA DAS FLORES, 100',
-        'street2'    => 'SALA 2 - CENTRO',
-        'city'       => 'SAO PAULO',
-        'zip'        => '01001-000',
-        'state_code' => 'SP',
-        'phone'      => '(11) 2345-6789',
-        'mobile'     => '(11) 98765-4321',
-        'email'      => 'contato@exemplo.com.br',
-        'is_active'  => true,
+        'name'         => 'EMPRESA EXEMPLO LTDA',
+        'street1'      => 'RUA DAS FLORES, 100',
+        'street2'      => 'SALA 2',
+        'neighborhood' => 'CENTRO',
+        'city'         => 'SAO PAULO',
+        'zip'          => '01001-000',
+        'state_code'   => 'SP',
+        'phone'        => '(11) 2345-6789',
+        'mobile'       => '(11) 98765-4321',
+        'email'        => 'contato@exemplo.com.br',
+        'is_active'    => true,
     ]);
 });
 
@@ -120,11 +122,11 @@ it('looks up a CEP and falls back to ViaCEP', function () {
     ]);
 
     expect(BrazilianRegistryLookup::cep('01001-000'))->toBe([
-        'street1'    => 'Praça da Sé',
-        'street2'    => 'Sé',
-        'city'       => 'São Paulo',
-        'zip'        => '01001-000',
-        'state_code' => 'SP',
+        'street1'      => 'Praça da Sé',
+        'neighborhood' => 'Sé',
+        'city'         => 'São Paulo',
+        'zip'          => '01001-000',
+        'state_code'   => 'SP',
     ]);
 });
 
@@ -181,9 +183,54 @@ it('fills the address from the CEP without replacing typed fields', function () 
         ->fillForm(['city' => 'Minha cidade'])
         ->fillForm(['zip' => '01001000'])
         ->assertSchemaStateSet([
-            'zip'     => '01001-000',
-            'street1' => 'Praça da Sé',
-            'street2' => 'Sé',
-            'city'    => 'Minha cidade',
+            'zip'          => '01001-000',
+            'street1'      => 'Praça da Sé',
+            'neighborhood' => 'Sé',
+            'city'         => 'Minha cidade',
         ]);
+});
+
+it('skips CPF/CNPJ rules and lookups for a contact outside Brazil', function () {
+    actingAsContactsUser();
+
+    Http::fake();
+
+    Livewire::test(CreatePartner::class)
+        ->fillForm([
+            'account_type' => AccountType::COMPANY->value,
+            'is_foreign'   => true,
+            'name'         => 'Foreign Company Without Country',
+            'tax_id'       => 'DE123456789',
+            'zip'          => '10115000',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors(['tax_id']);
+
+    Http::assertNothingSent();
+
+    expect(Partner::query()->where('tax_id', 'DE123456789')->first())
+        ->is_foreign->toBeTrue();
+});
+
+it('still requires a valid CNPJ when the contact is not flagged as foreign', function () {
+    actingAsContactsUser();
+
+    Livewire::test(CreatePartner::class)
+        ->fillForm([
+            'account_type' => AccountType::COMPANY->value,
+            'name'         => 'Brazilian Company',
+            'tax_id'       => 'DE123456789',
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['tax_id']);
+});
+
+it('flags the contact as foreign when a foreign country is chosen', function () {
+    actingAsContactsUser();
+
+    $country = Country::query()->where('code', 'US')->firstOrFail();
+
+    Livewire::test(CreatePartner::class)
+        ->fillForm(['country_id' => $country->id])
+        ->assertSchemaStateSet(['is_foreign' => true]);
 });

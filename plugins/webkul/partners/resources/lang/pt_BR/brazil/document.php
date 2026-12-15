@@ -4,6 +4,8 @@ return [
     'cpf'  => 'CPF',
     'cnpj' => 'CNPJ',
 
+    'foreign-contact' => 'Contato fora do Brasil',
+
     'validation' => [
         'invalid-cpf'    => 'O CPF informado não é válido.',
         'invalid-cnpj'   => 'O CNPJ informado não é válido.',

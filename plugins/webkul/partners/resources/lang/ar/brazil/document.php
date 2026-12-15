@@ -4,6 +4,8 @@ return [
     'cpf'  => 'CPF',
     'cnpj' => 'CNPJ',
 
+    'foreign-contact' => 'جهة اتصال خارج البرازيل',
+
     'validation' => [
         'invalid-cpf'    => 'رقم CPF المُدخل غير صالح.',
         'invalid-cnpj'   => 'رقم CNPJ المُدخل غير صالح.',

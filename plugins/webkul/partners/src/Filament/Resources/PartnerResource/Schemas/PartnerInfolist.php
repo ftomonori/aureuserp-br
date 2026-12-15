@@ -65,7 +65,7 @@ class PartnerInfolist
                 Grid::make(2)
                     ->schema([
                         TextEntry::make('tax_id')
-                            ->label(fn ($record): string => BrazilianDocument::applies($record->account_type, $record->country_id)
+                            ->label(fn ($record): string => BrazilianDocument::applies($record->account_type, $record->country_id, (bool) $record->is_foreign)
                                 ? BrazilianDocument::label($record->account_type)
                                 : __('partners::filament/resources/partner.infolist.sections.general.fields.tax-id'))
                             ->placeholder('—'),
@@ -123,6 +123,10 @@ class PartnerInfolist
 
                         TextEntry::make('street2')
                             ->label(__('partners::filament/resources/partner.infolist.sections.general.address.fields.street2'))
+                            ->placeholder('—'),
+
+                        TextEntry::make('neighborhood')
+                            ->label(__('partners::filament/resources/partner.infolist.sections.general.address.fields.neighborhood'))
                             ->placeholder('—'),
 
                         TextEntry::make('city')

@@ -25,6 +25,7 @@ class PartnerServiceProvider extends PackageServiceProvider
                 '2024_12_11_111929_create_partners_partner_tag_table',
                 '2025_03_28_115218_add_address_columns_in_partners_partners_table',
                 '2026_07_30_100000_null_company_on_non_user_partners',
+                '2026_12_15_100000_add_brazilian_address_columns_to_partners_partners_table',
             ])
             ->runsMigrations();
     }
