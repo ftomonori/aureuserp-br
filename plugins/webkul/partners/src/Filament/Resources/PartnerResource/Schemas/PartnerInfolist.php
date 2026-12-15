@@ -18,6 +18,7 @@ use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Filament\Resources\PartnerResource\Support\PartnerSchemaRegistry as Registry;
 use Webkul\Partner\Models\Partner;
 use Webkul\Partner\Support\BrazilianDocument;
+use Webkul\Partner\Support\CountryName;
 
 class PartnerInfolist
 {
@@ -115,8 +116,14 @@ class PartnerInfolist
                             ->visible(fn ($record): bool => (bool) $record->tags()->count()),
                     ]),
 
-                Fieldset::make('Address')
+                Fieldset::make(__('partners::filament/resources/partner.infolist.sections.general.address.title'))
                     ->schema([
+                        TextEntry::make('zip')
+                            ->label(fn (Partner $record): string => ! $record->is_foreign && BrazilianDocument::appliesToCountry($record->country_id)
+                                ? __('partners::brazil/document.cep')
+                                : __('partners::filament/resources/partner.infolist.sections.general.address.fields.zip'))
+                            ->placeholder('—'),
+
                         TextEntry::make('street1')
                             ->label(__('partners::filament/resources/partner.infolist.sections.general.address.fields.street1'))
                             ->placeholder('—'),
@@ -133,16 +140,13 @@ class PartnerInfolist
                             ->label(__('partners::filament/resources/partner.infolist.sections.general.address.fields.city'))
                             ->placeholder('—'),
 
-                        TextEntry::make('zip')
-                            ->label(__('partners::filament/resources/partner.infolist.sections.general.address.fields.zip'))
+                        TextEntry::make('state.name')
+                            ->label(__('partners::filament/resources/partner.infolist.sections.general.address.fields.state'))
                             ->placeholder('—'),
 
                         TextEntry::make('country.name')
                             ->label(__('partners::filament/resources/partner.infolist.sections.general.address.fields.country'))
-                            ->placeholder('—'),
-
-                        TextEntry::make('state.name')
-                            ->label(__('partners::filament/resources/partner.infolist.sections.general.address.fields.state'))
+                            ->formatStateUsing(fn (Partner $record): ?string => CountryName::for($record->country))
                             ->placeholder('—'),
                     ]),
             ]);

@@ -10,6 +10,7 @@ use Webkul\Contact\Filament\Resources\PartnerResource\Pages\CreatePartner;
 use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Models\Partner;
 use Webkul\Partner\Support\BrazilianRegistryLookup;
+use Webkul\Partner\Support\CountryName;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 use Webkul\Support\Models\Country;
@@ -233,4 +234,13 @@ it('flags the contact as foreign when a foreign country is chosen', function () 
     Livewire::test(CreatePartner::class)
         ->fillForm(['country_id' => $country->id])
         ->assertSchemaStateSet(['is_foreign' => true]);
+});
+
+it('shows country names in the user language', function () {
+    app()->setLocale('pt_BR');
+
+    $brazil = Country::query()->where('code', 'BR')->firstOrFail();
+
+    expect(CountryName::for($brazil))->toBe('Brasil')
+        ->and(CountryName::options()[$brazil->id])->toBe('Brasil');
 });

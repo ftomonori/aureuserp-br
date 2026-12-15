@@ -28,6 +28,7 @@ use Webkul\Partner\Models\Partner;
 use Webkul\Partner\Rules\BrazilianTaxId;
 use Webkul\Partner\Support\BrazilianDocument;
 use Webkul\Partner\Support\BrazilianRegistryLookup;
+use Webkul\Partner\Support\CountryName;
 
 class PartnerForm
 {
@@ -249,10 +250,12 @@ class PartnerForm
                                     ->columns(2),
                             ]),
 
-                        Fieldset::make('Address')
+                        Fieldset::make(__('partners::filament/resources/partner.form.sections.general.address.title'))
                             ->schema([
                                 TextInput::make('zip')
-                                    ->label(__('partners::filament/resources/partner.form.sections.general.address.fields.zip'))
+                                    ->label(fn (Get $get): string => static::isBrazilian($get)
+                                        ? __('partners::brazil/document.cep')
+                                        : __('partners::filament/resources/partner.form.sections.general.address.fields.zip'))
                                     ->mask(fn (Get $get): ?string => static::isBrazilian($get) ? '99999-999' : null)
                                     ->placeholder(fn (Get $get): ?string => static::isBrazilian($get) ? '00000-000' : null)
                                     ->live(onBlur: true)
@@ -273,7 +276,7 @@ class PartnerForm
                                     ->maxLength(255),
                                 Select::make('country_id')
                                     ->label(__('partners::filament/resources/partner.form.sections.general.address.fields.country'))
-                                    ->relationship(name: 'country', titleAttribute: 'name')
+                                    ->options(fn (): array => CountryName::options())
                                     ->searchable()
                                     ->preload()
                                     ->afterStateUpdated(function (Set $set, Get $get): void {
