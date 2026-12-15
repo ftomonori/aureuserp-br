@@ -100,3 +100,119 @@ it('rejects an invalid CPF through the API', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['tax_id']);
 });
+
+it('requires a CPF for Brazilian individuals through the API', function () {
+    SecurityHelper::authenticateWithPermissions(['create_partner_partner']);
+
+    $payload = Partner::factory()->make([
+        'account_type' => AccountType::INDIVIDUAL,
+        'company_id'   => null,
+        'title_id'     => null,
+        'industry_id'  => null,
+        'user_id'      => null,
+        'creator_id'   => null,
+    ])->toArray();
+
+    unset($payload['tax_id']);
+
+    $this->postJson(route('admin.api.v1.partners.partners.store'), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['tax_id']);
+});
+
+it('does not require a tax ID for foreign partners', function () {
+    $country = Country::query()->where('code', '!=', 'BR')->whereNotNull('code')->first();
+
+    if (! $country) {
+        $this->markTestSkipped('No non-Brazilian country seeded.');
+    }
+
+    SecurityHelper::authenticateWithPermissions(['create_partner_partner']);
+
+    $payload = Partner::factory()->make([
+        'account_type' => AccountType::COMPANY,
+        'country_id'   => $country->id,
+        'tax_id'       => null,
+        'company_id'   => null,
+        'title_id'     => null,
+        'industry_id'  => null,
+        'user_id'      => null,
+        'creator_id'   => null,
+    ])->toArray();
+
+    $this->postJson(route('admin.api.v1.partners.partners.store'), $payload)
+        ->assertCreated();
+});
+
+it('rejects a CNPJ already used by another partner', function () {
+    $existing = Partner::factory()->create([
+        'account_type' => AccountType::COMPANY,
+        'tax_id'       => '11.222.333/0001-81',
+        'company_id'   => null,
+        'title_id'     => null,
+        'industry_id'  => null,
+    ]);
+
+    $validator = Validator::make(
+        ['tax_id' => '11222333000181'],
+        ['tax_id' => [new BrazilianTaxId(AccountType::COMPANY)]],
+    );
+
+    expect($validator->fails())->toBeTrue()
+        ->and($validator->errors()->first('tax_id'))->toContain($existing->name);
+
+    // The partner itself may keep its own document on update.
+    expect(Validator::make(
+        ['tax_id' => '11.222.333/0001-81'],
+        ['tax_id' => [new BrazilianTaxId(AccountType::COMPANY, null, $existing->id)]],
+    )->passes())->toBeTrue();
+});
+
+it('allows reusing the document of an archived partner', function () {
+    $archived = Partner::factory()->create([
+        'account_type' => AccountType::INDIVIDUAL,
+        'tax_id'       => '529.982.247-25',
+        'company_id'   => null,
+        'title_id'     => null,
+        'industry_id'  => null,
+    ]);
+
+    $archived->delete();
+
+    expect(Validator::make(
+        ['tax_id' => '529.982.247-25'],
+        ['tax_id' => [new BrazilianTaxId(AccountType::INDIVIDUAL)]],
+    )->passes())->toBeTrue();
+});
+
+it('rejects a duplicate CPF through the API', function () {
+    SecurityHelper::authenticateWithPermissions(['create_partner_partner']);
+
+    $existing = createBrazilPartner(['tax_id' => '529.982.247-25']);
+
+    $payload = Partner::factory()->make([
+        'account_type' => AccountType::INDIVIDUAL,
+        'tax_id'       => '52998224725',
+        'company_id'   => null,
+        'title_id'     => null,
+        'industry_id'  => null,
+        'user_id'      => null,
+        'creator_id'   => null,
+    ])->toArray();
+
+    $this->postJson(route('admin.api.v1.partners.partners.store'), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['tax_id']);
+
+    expect($existing->exists)->toBeTrue();
+});
+
+function createBrazilPartner(array $overrides = []): Partner
+{
+    return Partner::factory()->create(array_merge([
+        'account_type' => AccountType::INDIVIDUAL,
+        'company_id'   => null,
+        'title_id'     => null,
+        'industry_id'  => null,
+    ], $overrides));
+}

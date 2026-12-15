@@ -9,13 +9,15 @@ use Webkul\Partner\Support\BrazilianDocument;
 
 /**
  * Validates the partner tax ID as a CPF (individual) or CNPJ (company)
- * when the partner is Brazilian or has no country set.
+ * when the partner is Brazilian or has no country set, and rejects a
+ * document already used by another active partner.
  */
 class BrazilianTaxId implements ValidationRule
 {
     public function __construct(
         protected AccountType|string|null $accountType,
         protected ?int $countryId = null,
+        protected ?int $ignorePartnerId = null,
     ) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
@@ -24,12 +26,22 @@ class BrazilianTaxId implements ValidationRule
             return;
         }
 
-        if (BrazilianDocument::isValid((string) $value, $this->accountType)) {
+        $isCompany = BrazilianDocument::isCompany($this->accountType);
+
+        if (! BrazilianDocument::isValid((string) $value, $this->accountType)) {
+            $fail($isCompany
+                ? __('partners::brazil/document.validation.invalid-cnpj')
+                : __('partners::brazil/document.validation.invalid-cpf'));
+
             return;
         }
 
-        $fail(BrazilianDocument::isCompany($this->accountType)
-            ? __('partners::brazil/document.validation.invalid-cnpj')
-            : __('partners::brazil/document.validation.invalid-cpf'));
+        $duplicate = BrazilianDocument::findDuplicate((string) $value, $this->accountType, $this->ignorePartnerId);
+
+        if ($duplicate) {
+            $fail(__($isCompany
+                ? 'partners::brazil/document.validation.duplicate-cnpj'
+                : 'partners::brazil/document.validation.duplicate-cpf', ['name' => $duplicate->name]));
+        }
     }
 }

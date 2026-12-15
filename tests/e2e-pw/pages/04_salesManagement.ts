@@ -1,10 +1,12 @@
 import { Page, expect } from "@playwright/test";
 import { ErpLocators } from "../locator/erp_locator";
 import { PluginManagementPage } from "./01_pluginManagement";
+import { generateCpf } from "../utils/brazilianDocument";
 
 export type SalesCustomerData = {
     name: string;
     email?: string;
+    taxId?: string;
 };
 
 export type InvoicePolicy = "order" | "delivery";
@@ -97,6 +99,9 @@ export class SalesFlowPage {
         if (customer.email) {
             await this.fillWhenReady(this.erpLocators.salesCustomerEmailInput, customer.email);
         }
+
+        // Brazilian contacts require a unique CPF (individual) or CNPJ (company).
+        await this.fillWhenReady(this.erpLocators.salesCustomerTaxIdInput, customer.taxId ?? generateCpf());
 
         // "Create" redirects off the create form; the reachable outcome is that redirect,
         // whereas the success toast is torn down by it and cannot be relied on.

@@ -3,6 +3,7 @@
 namespace Webkul\Partner\Support;
 
 use Webkul\Partner\Enums\AccountType;
+use Webkul\Partner\Models\Partner;
 use Webkul\Support\Models\Country;
 
 /**
@@ -162,6 +163,28 @@ class BrazilianDocument
     public static function applies(AccountType|string|null $accountType, ?int $countryId): bool
     {
         return static::appliesToAccountType($accountType) && static::appliesToCountry($countryId);
+    }
+
+    /**
+     * Another active (not archived) partner already using this document.
+     * Ownership/company scopes are bypassed on purpose: a duplicate must be
+     * caught even when the current user cannot see the other record.
+     */
+    public static function findDuplicate(?string $value, AccountType|string|null $accountType, ?int $ignorePartnerId = null): ?Partner
+    {
+        $normalized = static::normalize($value);
+
+        if ($normalized === '') {
+            return null;
+        }
+
+        return Partner::query()
+            ->withoutGlobalScopes()
+            ->whereNull('deleted_at')
+            ->where('account_type', '!=', AccountType::ADDRESS->value)
+            ->whereIn('tax_id', array_unique([static::format($normalized, $accountType), $normalized]))
+            ->when($ignorePartnerId, fn ($query) => $query->whereKeyNot($ignorePartnerId))
+            ->first(['id', 'name']);
     }
 
     public static function label(AccountType|string|null $accountType): string

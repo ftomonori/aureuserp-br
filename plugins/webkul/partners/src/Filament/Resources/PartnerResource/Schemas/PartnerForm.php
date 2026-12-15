@@ -17,6 +17,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Filament\Resources\PartnerResource;
 use Webkul\Partner\Filament\Resources\PartnerResource\Support\PartnerSchemaRegistry as Registry;
@@ -141,7 +142,12 @@ class PartnerForm
                                 ? BrazilianDocument::mask($get('account_type'))
                                 : null)
                             ->extraInputAttributes(['style' => 'text-transform: uppercase;'])
-                            ->rule(fn (Get $get): BrazilianTaxId => new BrazilianTaxId($get('account_type'), static::countryId($get)))
+                            ->required(fn (Get $get): bool => BrazilianDocument::applies($get('account_type'), static::countryId($get)))
+                            ->rule(fn (Get $get, ?Model $record): BrazilianTaxId => new BrazilianTaxId(
+                                $get('account_type'),
+                                static::countryId($get),
+                                $record instanceof Partner ? $record->getKey() : null,
+                            ))
                             ->dehydrateStateUsing(fn (?string $state, Get $get): ?string => filled($state) && BrazilianDocument::applies($get('account_type'), static::countryId($get))
                                 ? BrazilianDocument::format($state, $get('account_type'))
                                 : $state)

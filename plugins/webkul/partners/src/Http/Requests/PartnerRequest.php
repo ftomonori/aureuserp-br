@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Models\Partner;
 use Webkul\Partner\Rules\BrazilianTaxId;
+use Webkul\Partner\Support\BrazilianDocument;
 use Webkul\Support\Rules\WithinAllowedCompanies;
 
 class PartnerRequest extends FormRequest
@@ -39,7 +40,7 @@ class PartnerRequest extends FormRequest
             'avatar'           => ['nullable', 'string', 'max:255'],
             'job_title'        => ['nullable', 'string', 'max:255'],
             'website'          => ['nullable', 'url', 'max:255'],
-            'tax_id'           => ['nullable', 'string', 'max:255', $this->brazilianTaxIdRule()],
+            'tax_id'           => $this->taxIdRules($isUpdate),
             'company_registry' => ['nullable', 'string', 'max:255'],
             'reference'        => ['nullable', 'string', 'max:255'],
             'color'            => ['nullable', 'string', 'max:7'],
@@ -60,18 +61,48 @@ class PartnerRequest extends FormRequest
     }
 
     /**
-     * CPF for individuals, CNPJ for companies, when the partner is Brazilian
-     * (or has no country). On update, missing fields fall back to the stored partner.
+     * CPF for individuals, CNPJ for companies, required and unique when the
+     * partner is Brazilian (or has no country). On update, missing fields
+     * fall back to the stored partner.
+     *
+     * @return array<int, mixed>
      */
-    protected function brazilianTaxIdRule(): BrazilianTaxId
+    protected function taxIdRules(bool $isUpdate): array
     {
-        $partnerId = $this->route('partner');
-        $partner = filled($partnerId) && ! is_object($partnerId) ? Partner::find($partnerId) : $partnerId;
+        $partner = $this->routePartner();
 
         $accountType = $this->input('account_type', $partner?->account_type);
         $countryId = $this->has('country_id') ? $this->input('country_id') : $partner?->country_id;
+        $countryId = filled($countryId) && is_numeric($countryId) ? (int) $countryId : null;
 
-        return new BrazilianTaxId($accountType, filled($countryId) && is_numeric($countryId) ? (int) $countryId : null);
+        $rule = new BrazilianTaxId($accountType, $countryId, $partner?->getKey());
+
+        if (! BrazilianDocument::applies($accountType, $countryId)) {
+            return ['nullable', 'string', 'max:255', $rule];
+        }
+
+        if ($isUpdate && filled($partner?->tax_id)) {
+            return ['sometimes', 'required', 'string', 'max:255', $rule];
+        }
+
+        return ['required', 'string', 'max:255', $rule];
+    }
+
+    protected function routePartner(): ?Partner
+    {
+        foreach (['partner', 'customer', 'vendor'] as $parameter) {
+            $value = $this->route($parameter);
+
+            if ($value instanceof Partner) {
+                return $value;
+            }
+
+            if (filled($value) && is_numeric($value)) {
+                return Partner::withoutGlobalScopes()->find($value);
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -115,7 +146,7 @@ class PartnerRequest extends FormRequest
                 'example'     => 'https://acme.com',
             ],
             'tax_id' => [
-                'description' => 'Tax identification number. For Brazilian partners (or partners without a country) it must be a valid CPF for individuals or a valid CNPJ (numeric or alphanumeric) for companies.',
+                'description' => 'Tax identification number. Required for Brazilian partners (or partners without a country): a valid CPF for individuals or a valid CNPJ (numeric or alphanumeric) for companies, not used by another active partner.',
                 'example'     => '529.982.247-25',
             ],
             'company_registry' => [

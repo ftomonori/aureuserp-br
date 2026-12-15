@@ -1,10 +1,12 @@
 import { Page, expect } from "@playwright/test";
 import { ErpLocators } from "../locator/erp_locator";
 import { PluginManagementPage } from "./01_pluginManagement";
+import { generateCpf } from "../utils/brazilianDocument";
 
 export type PurchaseVendorData = {
     name: string;
     email?: string;
+    taxId?: string;
 };
 
 export type ProductTracking = "qty" | "lot" | "serial";
@@ -157,6 +159,9 @@ export class PurchaseFlowPage {
         if (vendor.email) {
             await this.fillWhenReady(this.erpLocators.purchaseVendorEmailInput, vendor.email);
         }
+
+        // Brazilian contacts require a unique CPF (individual) or CNPJ (company).
+        await this.fillWhenReady(this.erpLocators.purchaseVendorTaxIdInput, vendor.taxId ?? generateCpf());
 
         // "Create" redirects off the create form, and that redirect tears the success toast
         // down; the redirect itself is the reliable signal that the record was created.
