@@ -87,7 +87,7 @@ return [
             'email'            => 'E-mail',
             'parent'           => 'Pai',
             'title'            => 'Título',
-            'tax-id'           => 'Identificação fiscal',
+            'tax-id'           => 'CPF/CNPJ',
             'phone'            => 'Telefone',
             'mobile'           => 'Celular',
             'job-title'        => 'Cargo',

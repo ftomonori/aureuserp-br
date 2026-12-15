@@ -21,6 +21,8 @@ use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Filament\Resources\PartnerResource;
 use Webkul\Partner\Filament\Resources\PartnerResource\Support\PartnerSchemaRegistry as Registry;
 use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\BrazilianTaxId;
+use Webkul\Partner\Support\BrazilianDocument;
 
 class PartnerForm
 {
@@ -129,8 +131,20 @@ class PartnerForm
                 Group::make()
                     ->schema([
                         TextInput::make('tax_id')
-                            ->label(__('partners::filament/resources/partner.form.sections.general.fields.tax-id'))
-                            ->placeholder('e.g. 29ABCDE1234F1Z5')
+                            ->label(fn (Get $get): string => BrazilianDocument::applies($get('account_type'), static::countryId($get))
+                                ? BrazilianDocument::label($get('account_type'))
+                                : __('partners::filament/resources/partner.form.sections.general.fields.tax-id'))
+                            ->placeholder(fn (Get $get): string => BrazilianDocument::applies($get('account_type'), static::countryId($get))
+                                ? (BrazilianDocument::isCompany($get('account_type')) ? '00.000.000/0000-00' : '000.000.000-00')
+                                : 'e.g. 29ABCDE1234F1Z5')
+                            ->mask(fn (Get $get): ?string => BrazilianDocument::applies($get('account_type'), static::countryId($get))
+                                ? BrazilianDocument::mask($get('account_type'))
+                                : null)
+                            ->extraInputAttributes(['style' => 'text-transform: uppercase;'])
+                            ->rule(fn (Get $get): BrazilianTaxId => new BrazilianTaxId($get('account_type'), static::countryId($get)))
+                            ->dehydrateStateUsing(fn (?string $state, Get $get): ?string => filled($state) && BrazilianDocument::applies($get('account_type'), static::countryId($get))
+                                ? BrazilianDocument::format($state, $get('account_type'))
+                                : $state)
                             ->maxLength(255),
                         TextInput::make('job_title')
                             ->label(__('partners::filament/resources/partner.form.sections.general.fields.job-title'))
@@ -252,6 +266,13 @@ class PartnerForm
                     ])
                     ->columns(2),
             ])->columnSpanFull();
+    }
+
+    protected static function countryId(Get $get): ?int
+    {
+        $countryId = $get('country_id');
+
+        return filled($countryId) ? (int) $countryId : null;
     }
 
     public static function tabs(): Tabs

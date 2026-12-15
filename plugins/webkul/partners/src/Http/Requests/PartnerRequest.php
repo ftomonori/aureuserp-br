@@ -6,6 +6,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Webkul\Partner\Enums\AccountType;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\BrazilianTaxId;
 use Webkul\Support\Rules\WithinAllowedCompanies;
 
 class PartnerRequest extends FormRequest
@@ -37,7 +39,7 @@ class PartnerRequest extends FormRequest
             'avatar'           => ['nullable', 'string', 'max:255'],
             'job_title'        => ['nullable', 'string', 'max:255'],
             'website'          => ['nullable', 'url', 'max:255'],
-            'tax_id'           => ['nullable', 'string', 'max:255'],
+            'tax_id'           => ['nullable', 'string', 'max:255', $this->brazilianTaxIdRule()],
             'company_registry' => ['nullable', 'string', 'max:255'],
             'reference'        => ['nullable', 'string', 'max:255'],
             'color'            => ['nullable', 'string', 'max:7'],
@@ -55,6 +57,21 @@ class PartnerRequest extends FormRequest
         ];
 
         return $rules;
+    }
+
+    /**
+     * CPF for individuals, CNPJ for companies, when the partner is Brazilian
+     * (or has no country). On update, missing fields fall back to the stored partner.
+     */
+    protected function brazilianTaxIdRule(): BrazilianTaxId
+    {
+        $partnerId = $this->route('partner');
+        $partner = filled($partnerId) && ! is_object($partnerId) ? Partner::find($partnerId) : $partnerId;
+
+        $accountType = $this->input('account_type', $partner?->account_type);
+        $countryId = $this->has('country_id') ? $this->input('country_id') : $partner?->country_id;
+
+        return new BrazilianTaxId($accountType, filled($countryId) && is_numeric($countryId) ? (int) $countryId : null);
     }
 
     /**
@@ -98,8 +115,8 @@ class PartnerRequest extends FormRequest
                 'example'     => 'https://acme.com',
             ],
             'tax_id' => [
-                'description' => 'Tax identification number (max 255 characters).',
-                'example'     => 'TAX-123456',
+                'description' => 'Tax identification number. For Brazilian partners (or partners without a country) it must be a valid CPF for individuals or a valid CNPJ (numeric or alphanumeric) for companies.',
+                'example'     => '529.982.247-25',
             ],
             'company_registry' => [
                 'description' => 'Company registry number (max 255 characters).',
