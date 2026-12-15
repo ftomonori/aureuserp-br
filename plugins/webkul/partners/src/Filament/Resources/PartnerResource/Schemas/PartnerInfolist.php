@@ -17,6 +17,7 @@ use Filament\Support\Enums\TextSize;
 use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Filament\Resources\PartnerResource\Support\PartnerSchemaRegistry as Registry;
 use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Support\BrazilianDocument;
 
 class PartnerInfolist
 {
@@ -64,7 +65,9 @@ class PartnerInfolist
                 Grid::make(2)
                     ->schema([
                         TextEntry::make('tax_id')
-                            ->label(__('partners::filament/resources/partner.infolist.sections.general.fields.tax-id'))
+                            ->label(fn ($record): string => BrazilianDocument::applies($record->account_type, $record->country_id)
+                                ? BrazilianDocument::label($record->account_type)
+                                : __('partners::filament/resources/partner.infolist.sections.general.fields.tax-id'))
                             ->placeholder('—'),
 
                         TextEntry::make('job_title')

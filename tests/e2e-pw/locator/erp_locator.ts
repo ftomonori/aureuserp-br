@@ -118,6 +118,7 @@ export class ErpLocators {
     readonly salesCustomerNewCreateButton: Locator;
     readonly salesCustomerNameInput: Locator;
     readonly salesCustomerEmailInput: Locator;
+    readonly salesCustomerTaxIdInput: Locator;
     readonly salesCustomerSaveButton: Locator;
     readonly salesCustomerSearchInput: Locator;
     readonly salesCustomerEditButton: Locator;
@@ -383,6 +384,7 @@ export class ErpLocators {
     readonly purchaseVendorNewCreateButton: Locator;
     readonly purchaseVendorNameInput: Locator;
     readonly purchaseVendorEmailInput: Locator;
+    readonly purchaseVendorTaxIdInput: Locator;
     readonly purchaseVendorSaveButton: Locator;
     readonly purchaseVendorCreateButton: Locator;
     readonly purchaseQuotationConfirmOrderButton: Locator;
@@ -668,6 +670,7 @@ export class ErpLocators {
         this.salesCustomerNewCreateButton = page.locator("a,button").filter({ hasText: /new customer|create customer|add customer|create/i }).first();
         this.salesCustomerNameInput = page.locator('input[id="form.name"]').first();
         this.salesCustomerEmailInput = page.locator('input[id="form.email"]').first();
+        this.salesCustomerTaxIdInput = page.locator('input[id="form.tax_id"]').first();
         this.salesCustomerCreateButton = page.locator('button[id="key-bindings-1"]').first();
         this.salesCustomerSaveButton = page.locator('button[id="key-bindings-2"]').first();
         this.salesCustomerDeleteButton = page.locator('button[id="key-bindings-1"]').first();
@@ -996,6 +999,7 @@ export class ErpLocators {
         this.purchaseVendorNewCreateButton = page.locator("a,button").filter({ hasText: /new vendor|create vendor|add vendor|create/i }).first();
         this.purchaseVendorNameInput = page.locator('input[id="form.name"]').first();
         this.purchaseVendorEmailInput = page.locator('input[id="form.email"]').first();
+        this.purchaseVendorTaxIdInput = page.locator('input[id="form.tax_id"]').first();
         this.purchaseVendorEditButton = page.getByRole('link', { name: 'Edit' }).first();
         this.purchaseVendorDeleteButton = page.locator('button[id="key-bindings-1"]').first();
         this.purchaseVendorSaveButton = page.locator('button[id="key-bindings-2"]').first();

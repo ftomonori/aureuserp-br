@@ -94,6 +94,7 @@ it('creates a contact with the crm contact permissions', function () {
             'account_type' => AccountType::INDIVIDUAL->value,
             'name'         => 'Contact created in CRM',
             'email'        => 'crm-created-contact@example.com',
+            'tax_id'       => '529.982.247-25',
         ])
         ->call('create')
         ->assertHasNoFormErrors()

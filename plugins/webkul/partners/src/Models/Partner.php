@@ -18,6 +18,7 @@ use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Field\Traits\HasCustomFields;
 use Webkul\Partner\Database\Factories\PartnerFactory;
 use Webkul\Partner\Enums\AccountType;
+use Webkul\Partner\Support\BrazilianDocument;
 use Webkul\Security\Models\User;
 use Webkul\Security\Traits\HasOwnershipScope;
 use Webkul\Support\Models\Company;
@@ -165,6 +166,16 @@ class Partner extends Authenticatable implements FilamentUser
 
         static::creating(function ($partner) {
             $partner->creator_id ??= Auth::id();
+        });
+
+        static::saving(function (Partner $partner) {
+            if (
+                filled($partner->tax_id)
+                && BrazilianDocument::applies($partner->account_type, $partner->country_id)
+                && BrazilianDocument::isValid($partner->tax_id, $partner->account_type)
+            ) {
+                $partner->tax_id = BrazilianDocument::format($partner->tax_id, $partner->account_type);
+            }
         });
     }
 
