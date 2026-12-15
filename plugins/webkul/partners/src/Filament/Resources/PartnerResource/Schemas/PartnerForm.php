@@ -8,6 +8,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -24,6 +25,7 @@ use Webkul\Partner\Filament\Resources\PartnerResource\Support\PartnerSchemaRegis
 use Webkul\Partner\Models\Partner;
 use Webkul\Partner\Rules\BrazilianTaxId;
 use Webkul\Partner\Support\BrazilianDocument;
+use Webkul\Partner\Support\BrazilianRegistryLookup;
 
 class PartnerForm
 {
@@ -151,6 +153,19 @@ class PartnerForm
                             ->dehydrateStateUsing(fn (?string $state, Get $get): ?string => filled($state) && BrazilianDocument::applies($get('account_type'), static::countryId($get))
                                 ? BrazilianDocument::format($state, $get('account_type'))
                                 : $state)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
+                                if (static::canLookupCnpj($get) && BrazilianDocument::isValidCnpj($state)) {
+                                    static::fillFromCnpj($state, $get, $set, overwrite: false);
+                                }
+                            })
+                            ->suffixAction(
+                                Action::make('lookupCnpj')
+                                    ->icon('heroicon-m-magnifying-glass')
+                                    ->tooltip(__('partners::brazil/document.lookup.action'))
+                                    ->visible(fn (Get $get): bool => static::canLookupCnpj($get))
+                                    ->action(fn (?string $state, Get $get, Set $set) => static::fillFromCnpj($state, $get, $set, overwrite: true))
+                            )
                             ->maxLength(255),
                         TextInput::make('job_title')
                             ->label(__('partners::filament/resources/partner.form.sections.general.fields.job-title'))
@@ -223,6 +238,8 @@ class PartnerForm
                                     ->maxLength(255),
                                 TextInput::make('zip')
                                     ->label(__('partners::filament/resources/partner.form.sections.general.address.fields.zip'))
+                                    ->live(onBlur: true)
+                                    ->afterStateUpdated(fn (?string $state, Get $get, Set $set) => static::fillFromCep($state, $get, $set))
                                     ->maxLength(255),
                                 Select::make('country_id')
                                     ->label(__('partners::filament/resources/partner.form.sections.general.address.fields.country'))
@@ -279,6 +296,131 @@ class PartnerForm
         $countryId = $get('country_id');
 
         return filled($countryId) ? (int) $countryId : null;
+    }
+
+    protected static function canLookupCnpj(Get $get): bool
+    {
+        return BrazilianRegistryLookup::enabled()
+            && BrazilianDocument::isCompany($get('account_type'))
+            && BrazilianDocument::appliesToCountry(static::countryId($get));
+    }
+
+    /**
+     * Fill the form with Receita Federal data for the CNPJ. When $overwrite is
+     * false (automatic lookup on blur) only empty fields are filled, so data
+     * typed by the user is never replaced.
+     */
+    public static function fillFromCnpj(?string $cnpj, Get $get, Set $set, bool $overwrite): void
+    {
+        $data = BrazilianRegistryLookup::cnpj($cnpj);
+
+        if (! $data) {
+            if ($overwrite) {
+                Notification::make()
+                    ->warning()
+                    ->title(__('partners::brazil/document.lookup.cnpj-not-found-title'))
+                    ->body(__('partners::brazil/document.lookup.cnpj-not-found-body'))
+                    ->send();
+            }
+
+            return;
+        }
+
+        $values = [
+            'name'       => $data['name'],
+            'street1'    => $data['street1'],
+            'street2'    => $data['street2'],
+            'city'       => $data['city'],
+            'zip'        => $data['zip'],
+            'phone'      => $data['phone'],
+            'mobile'     => $data['mobile'],
+            'email'      => $data['email'],
+            'country_id' => BrazilianRegistryLookup::brazilId(),
+            'state_id'   => BrazilianRegistryLookup::stateId($data['state_code']),
+        ];
+
+        $filled = static::fillEmpty($values, $get, $set, $overwrite);
+
+        if (! $data['is_active']) {
+            Notification::make()
+                ->danger()
+                ->persistent()
+                ->title(__('partners::brazil/document.lookup.cnpj-inactive-title', ['status' => $data['status']]))
+                ->body(__('partners::brazil/document.lookup.cnpj-inactive-body', ['status' => $data['status']]))
+                ->send();
+        }
+
+        if ($filled) {
+            Notification::make()
+                ->success()
+                ->title(__('partners::brazil/document.lookup.cnpj-filled-title'))
+                ->body(__('partners::brazil/document.lookup.cnpj-filled-body'))
+                ->send();
+        }
+    }
+
+    /**
+     * Fill the empty address fields from a Brazilian CEP.
+     */
+    public static function fillFromCep(?string $zip, Get $get, Set $set): void
+    {
+        if (! BrazilianDocument::appliesToCountry(static::countryId($get))) {
+            return;
+        }
+
+        $digits = preg_replace('/\D/', '', (string) $zip);
+
+        if (strlen($digits) !== 8 || ! BrazilianRegistryLookup::enabled()) {
+            return;
+        }
+
+        $data = BrazilianRegistryLookup::cep($digits);
+
+        if (! $data) {
+            Notification::make()
+                ->warning()
+                ->title(__('partners::brazil/document.lookup.cep-not-found-title'))
+                ->send();
+
+            return;
+        }
+
+        $set('zip', $data['zip']);
+
+        $filled = static::fillEmpty([
+            'street1'    => $data['street1'],
+            'street2'    => $data['street2'],
+            'city'       => $data['city'],
+            'country_id' => BrazilianRegistryLookup::brazilId(),
+            'state_id'   => BrazilianRegistryLookup::stateId($data['state_code']),
+        ], $get, $set, overwrite: false);
+
+        if ($filled) {
+            Notification::make()
+                ->success()
+                ->title(__('partners::brazil/document.lookup.cep-filled-title'))
+                ->send();
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     */
+    protected static function fillEmpty(array $values, Get $get, Set $set, bool $overwrite): bool
+    {
+        $filled = false;
+
+        foreach ($values as $field => $value) {
+            if (blank($value) || (! $overwrite && filled($get($field)))) {
+                continue;
+            }
+
+            $set($field, $value);
+
+            $filled = true;
+        }
+
+        return $filled;
     }
 
     public static function tabs(): Tabs

@@ -42,4 +42,14 @@ return [
         'admin_mobile' => env('MSG91_ADMIN_MOBILE'),
     ],
 
+    'brasilapi' => [
+        'enabled' => env('BRASILAPI_ENABLED', true),
+        'url'     => env('BRASILAPI_URL', 'https://brasilapi.com.br/api'),
+        'timeout' => env('BRASILAPI_TIMEOUT', 8),
+    ],
+
+    'viacep' => [
+        'url' => env('VIACEP_URL', 'https://viacep.com.br/ws'),
+    ],
+
 ];
