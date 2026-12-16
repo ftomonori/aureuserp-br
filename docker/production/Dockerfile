@@ -72,7 +72,10 @@ COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 WORKDIR /var/www/aureuserp
 
-RUN git clone --depth 1 --branch ${APP_REF} ${REPO_URL} . \
+ARG APP_COMMIT=unknown
+
+RUN echo "Building commit ${APP_COMMIT}" \
+    && git clone --depth 1 --branch ${APP_REF} ${REPO_URL} . \
     && composer install \
         --no-dev \
         --no-interaction \
