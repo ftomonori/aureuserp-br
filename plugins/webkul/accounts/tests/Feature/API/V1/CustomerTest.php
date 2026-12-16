@@ -1,5 +1,6 @@
 <?php
 
+use Webkul\Partner\Database\Factories\PartnerFactory;
 use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Models\Partner;
 use Webkul\Security\Enums\PermissionType;
@@ -49,6 +50,7 @@ function customerPayload(array $overrides = []): array
     return array_replace_recursive([
         'name'         => 'Test Customer',
         'account_type' => AccountType::INDIVIDUAL->value,
+        'tax_id'       => PartnerFactory::fakeCpf(),
     ], $overrides);
 }
 

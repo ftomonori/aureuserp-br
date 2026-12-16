@@ -1,5 +1,6 @@
 <?php
 
+use Webkul\Partner\Database\Factories\PartnerFactory;
 use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Models\Partner;
 use Webkul\Security\Enums\PermissionType;
@@ -49,6 +50,7 @@ function vendorPayload(array $overrides = []): array
     return array_replace_recursive([
         'name'         => 'Test Vendor',
         'account_type' => AccountType::COMPANY->value,
+        'tax_id'       => PartnerFactory::fakeCnpj(),
     ], $overrides);
 }
 
