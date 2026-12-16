@@ -16,6 +16,11 @@ class Orders extends Cluster
         return __('point-of-sale::filament/admin/clusters/orders.navigation.title');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return static::getNavigationLabel();
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::PointOfSale;

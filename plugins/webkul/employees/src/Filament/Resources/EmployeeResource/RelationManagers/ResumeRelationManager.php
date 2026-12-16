@@ -3,6 +3,7 @@
 namespace Webkul\Employee\Filament\Resources\EmployeeResource\RelationManagers;
 
 use Filament\Resources\RelationManagers\RelationManager;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Employee\Traits\Resources\Employee\EmployeeResumeRelation;
 
 class ResumeRelationManager extends RelationManager
@@ -11,5 +12,8 @@ class ResumeRelationManager extends RelationManager
 
     protected static string $relationship = 'resumes';
 
-    protected static ?string $title = 'Resumes';
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Resumes');
+    }
 }

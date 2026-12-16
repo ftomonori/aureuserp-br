@@ -52,20 +52,20 @@ return [
         ],
     ],
     'top-rfqs'     => [
-        'heading' => 'Top RFQs',
+        'heading' => 'Principais cotações',
         'columns' => [
-            'reference' => 'RFQ Number',
+            'reference' => 'Nº da cotação',
             'status'    => 'Status',
-            'amount'    => 'Total Amount',
+            'amount'    => 'Valor total',
         ],
     ],
 
     'top-vendors'  => [
-        'heading' => 'Top Vendors',
+        'heading' => 'Principais fornecedores',
         'columns' => [
-            'vendor' => 'Vendor',
-            'orders' => 'Orders',
-            'amount' => 'Total Spend',
+            'vendor' => 'Fornecedor',
+            'orders' => 'Pedidos',
+            'amount' => 'Total gasto',
         ],
     ],
 ];

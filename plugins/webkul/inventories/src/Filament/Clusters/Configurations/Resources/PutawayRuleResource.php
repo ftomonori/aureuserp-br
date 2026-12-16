@@ -25,6 +25,16 @@ class PutawayRuleResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Putaway Rule');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Putaway Rules');
+    }
+
     public static function isDiscovered(): bool
     {
         if (app()->runningInConsole()) {

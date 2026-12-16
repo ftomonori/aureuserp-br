@@ -2,7 +2,7 @@
 
 return [
     'navigation' => [
-        'dashboard'     => 'Dashboard',
+        'dashboard'     => 'Painel',
         'contact'       => 'Contatos',
         'crm'           => 'CRM',
         'sale'          => 'Vendas',

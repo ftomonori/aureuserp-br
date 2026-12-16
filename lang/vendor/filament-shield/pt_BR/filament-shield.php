@@ -62,18 +62,18 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    // 'resource_permission_prefixes_labels' => [
-    //     'view' => 'View',
-    //     'view_any' => 'View Any',
-    //     'create' => 'Create',
-    //     'update' => 'Update',
-    //     'delete' => 'Delete',
-    //     'delete_any' => 'Delete Any',
-    //     'force_delete' => 'Force Delete',
-    //     'force_delete_any' => 'Force Delete Any',
-    //     'restore' => 'Restore',
-    //     'reorder' => 'Reorder',
-    //     'restore_any' => 'Restore Any',
-    //     'replicate' => 'Replicate',
-    // ],
+    'resource_permission_prefixes_labels' => [
+        'view'             => 'Visualizar',
+        'view_any'         => 'Visualizar todos',
+        'create'           => 'Criar',
+        'update'           => 'Editar',
+        'delete'           => 'Excluir',
+        'delete_any'       => 'Excluir em massa',
+        'force_delete'     => 'Excluir permanentemente',
+        'force_delete_any' => 'Excluir permanentemente em massa',
+        'restore'          => 'Restaurar',
+        'reorder'          => 'Reordenar',
+        'restore_any'      => 'Restaurar em massa',
+        'replicate'        => 'Duplicar',
+    ],
 ];

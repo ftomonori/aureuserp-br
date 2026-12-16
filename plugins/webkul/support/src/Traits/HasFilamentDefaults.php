@@ -2,12 +2,16 @@
 
 namespace Webkul\Support\Traits;
 
+use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Facades\FilamentView;
+use Filament\Tables\Columns\Column;
+use Filament\Tables\Filters\BaseFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
@@ -28,6 +32,27 @@ trait HasFilamentDefaults
         Table::configureUsing(fn (Table $table) => $table->defaultCurrency(fn (): string => default_currency_code()));
 
         Schema::configureUsing(fn (Schema $schema) => $schema->defaultCurrency(fn (): string => default_currency_code()));
+
+        $this->registerLabelTranslations();
+    }
+
+    /**
+     * Pass labels generated from component names (e.g. "Created at") and plain-string
+     * labels (e.g. Tab::make('Tax Mapping')) through the JSON translations in lang/{locale}.json.
+     */
+    protected function registerLabelTranslations(): void
+    {
+        Component::configureUsing(function (Component $component): void {
+            if (method_exists($component, 'translateLabel')) {
+                $component->translateLabel();
+            }
+        });
+
+        Column::configureUsing(fn (Column $column) => $column->translateLabel());
+
+        BaseFilter::configureUsing(fn (BaseFilter $filter) => $filter->translateLabel());
+
+        Action::configureUsing(fn (Action $action) => $action->translateLabel());
     }
 
     protected function registerHooks(): void

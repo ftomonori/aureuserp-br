@@ -32,6 +32,16 @@ class PostResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    public static function getModelLabel(): string
+    {
+        return __('Post');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Posts');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('blogs::filament/admin/resources/post.navigation.title');

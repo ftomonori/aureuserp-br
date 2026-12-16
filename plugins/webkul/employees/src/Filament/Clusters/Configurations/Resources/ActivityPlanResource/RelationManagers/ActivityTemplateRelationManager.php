@@ -26,6 +26,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Security\Models\User;
 use Webkul\Support\Enums\ActivityDelayInterval;
 use Webkul\Support\Enums\ActivityDelayUnit;
@@ -36,6 +37,11 @@ use Webkul\Support\Models\ActivityType;
 class ActivityTemplateRelationManager extends RelationManager
 {
     protected static string $relationship = 'activityPlanTemplates';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Activity Plan Templates');
+    }
 
     public function form(Schema $schema): Schema
     {

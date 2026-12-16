@@ -22,6 +22,16 @@ class PostResource extends Resource
 
     protected static bool $shouldSkipAuthorization = true;
 
+    public static function getModelLabel(): string
+    {
+        return __('Post');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Posts');
+    }
+
     public static function getGloballySearchableAttributes(): array
     {
         return ['title', 'category.name', 'tags.name'];

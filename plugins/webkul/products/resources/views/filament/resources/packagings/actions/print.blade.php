@@ -91,7 +91,7 @@
 
                         <div class="package-info">{{ $record->product->name }}</div>
                         
-                        <div class="package-info">Qty: {{ $record->qty.' '.$record->product->uom->name }}</div>
+                        <div class="package-info">{{ __('Qty') }}: {{ $record->qty.' '.$record->product->uom->name }}</div>
                         
                         @if ($record->barcode)
                             <div class="barcode-container">

@@ -27,6 +27,16 @@ class TaxGroupResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return __('Tax Group');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Tax Groups');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return TaxGroupForm::configure($schema);

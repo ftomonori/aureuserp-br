@@ -21,6 +21,16 @@ class TaskStageResource extends Resource
 
     protected static ?string $cluster = Configurations::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('Task Stage');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Task Stages');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('projects::filament/clusters/configurations/resources/task-stage.navigation.title');

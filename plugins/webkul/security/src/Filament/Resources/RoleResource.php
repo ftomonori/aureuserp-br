@@ -18,6 +18,7 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Webkul\Security\Filament\Resources\RoleResource\Pages\CreateRole;
 use Webkul\Security\Filament\Resources\RoleResource\Pages\EditRole;
@@ -204,6 +205,13 @@ class RoleResource extends RolesRoleResource
             ->toArray();
     }
 
+    public static function getPluginLabel(string $plugin): string
+    {
+        $translationKey = 'security::filament/resources/role.plugins.'.$plugin;
+
+        return Lang::has($translationKey) ? __($translationKey) : Str::headline($plugin);
+    }
+
     public static function getPluginResourceEntitiesSchema(): ?array
     {
         return collect(static::getPluginResources())
@@ -217,7 +225,7 @@ class RoleResource extends RolesRoleResource
                     return;
                 }
 
-                return Section::make($key)
+                return Section::make(static::getPluginLabel($key))
                     ->collapsible()
                     ->collapsed()
                     ->persistCollapsed()
@@ -258,7 +266,7 @@ class RoleResource extends RolesRoleResource
         return collect(static::getPluginPages())
             ->sortKeys()
             ->map(function ($plugin, $key) {
-                return Section::make($key)
+                return Section::make(static::getPluginLabel($key))
                     ->collapsible()
                     ->collapsed()
                     ->persistCollapsed()
@@ -287,7 +295,7 @@ class RoleResource extends RolesRoleResource
         return collect(static::getPluginWidgets())
             ->sortKeys()
             ->map(function ($plugin, $key) {
-                return Section::make($key)
+                return Section::make(static::getPluginLabel($key))
                     ->collapsible()
                     ->collapsed()
                     ->persistCollapsed()

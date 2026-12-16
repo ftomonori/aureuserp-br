@@ -15,6 +15,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Project\Enums\TaskState;
 use Webkul\Project\Filament\Resources\TaskResource;
 use Webkul\Project\Models\Task;
@@ -23,6 +24,11 @@ use Webkul\Project\Models\TaskStage;
 class SubTasksRelationManager extends RelationManager
 {
     protected static string $relationship = 'subTasks';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Sub Tasks');
+    }
 
     public function form(Schema $schema): Schema
     {

@@ -33,6 +33,16 @@ class ScrapResource extends Resource
 
     protected static ?string $cluster = Operations::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('Scrap');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Scraps');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('inventories::filament/clusters/operations/resources/scrap.navigation.title');

@@ -5,7 +5,7 @@
 <native:side-nav>
     <native:side-nav-header
         title="{{ __('barcode::app.title') }}"
-        subtitle="Navigation"
+        subtitle="{{ __('barcode::app.navigation.label') }}"
         icon="apps"
         :pinned="true"
     />

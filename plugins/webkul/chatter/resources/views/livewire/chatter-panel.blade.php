@@ -97,11 +97,11 @@
                         <div class="flex flex-wrap items-center gap-2">
                             @if ($this->hasFilters())
                                 <span class="text-xs text-gray-500 dark:text-gray-400">
-                                    {{ count($this->getActiveFilters()) }} active
+                                    {{ __(':count active', ['count' => count($this->getActiveFilters())]) }}
                                 </span>
 
                                 <button type="button" wire:click="clearAllFilters" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">
-                                    Clear all
+                                    {{ __('Clear all') }}
                                 </button>
                             @endif
                         </div>

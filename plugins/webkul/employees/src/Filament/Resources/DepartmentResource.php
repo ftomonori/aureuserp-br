@@ -28,6 +28,16 @@ class DepartmentResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return __('Department');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Departments');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('employees::filament/resources/department.navigation.title');

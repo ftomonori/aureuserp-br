@@ -47,7 +47,7 @@ class CompanyForm
                                             ->label(__('support::filament/resources/company.form.sections.company-information.fields.company-id'))
                                             ->unique(ignoreRecord: true)
                                             ->maxLength(255)
-                                            ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'The Company ID is a unique identifier for your company.'),
+                                            ->hintIcon('heroicon-o-question-mark-circle', tooltip: __('The Company ID is a unique identifier for your company.')),
                                         TextInput::make('tax_id')
                                             ->label(__('support::filament/resources/company.form.sections.company-information.fields.tax-id'))
                                             ->unique(ignoreRecord: true)

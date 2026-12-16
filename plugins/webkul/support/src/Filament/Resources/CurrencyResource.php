@@ -28,6 +28,16 @@ class CurrencyResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return __('Currency');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Currencies');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('support::filament/resources/currency.navigation.title');

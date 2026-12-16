@@ -35,3 +35,6 @@ opencode.json
 # Credential files (keystores, private keys, etc.)
 /credentials/
 .playwright-mcp
+
+# Chave da instância Docker de teste (compose.test.yml)
+/docker/test/app.env

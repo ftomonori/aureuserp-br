@@ -14,4 +14,14 @@ class CountryResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getModelLabel(): string
+    {
+        return __('Country');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Countries');
+    }
 }

@@ -25,6 +25,16 @@ class QuantityResource extends Resource
 
     protected static ?string $cluster = Reporting::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('Product Quantity');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Product Quantities');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('inventories::filament/clusters/reporting.quantities.navigation.title');

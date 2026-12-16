@@ -30,6 +30,16 @@ class OperationTypeResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Operation Type');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Operation Types');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('inventories::filament/clusters/configurations/resources/operation-type.navigation.group');

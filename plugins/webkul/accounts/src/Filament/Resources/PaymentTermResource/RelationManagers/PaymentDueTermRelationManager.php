@@ -3,6 +3,7 @@
 namespace Webkul\Account\Filament\Resources\PaymentTermResource\RelationManagers;
 
 use Filament\Resources\RelationManagers\RelationManager;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Account\Traits\PaymentDueTerm;
 
 class PaymentDueTermRelationManager extends RelationManager
@@ -11,5 +12,8 @@ class PaymentDueTermRelationManager extends RelationManager
 
     protected static string $relationship = 'dueTerms';
 
-    protected static ?string $title = 'Due Terms';
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Due Terms');
+    }
 }

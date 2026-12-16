@@ -20,6 +20,11 @@ class Reportings extends Cluster
         return __('employees::filament/clusters/reportings.navigation.title');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return static::getNavigationLabel();
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Employee;

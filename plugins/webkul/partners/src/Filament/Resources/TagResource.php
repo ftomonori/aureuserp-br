@@ -15,6 +15,16 @@ class TagResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Tag');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Tags');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('partners::filament/resources/tag.navigation.title');

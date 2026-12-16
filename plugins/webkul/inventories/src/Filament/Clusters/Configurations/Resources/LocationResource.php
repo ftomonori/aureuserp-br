@@ -32,6 +32,16 @@ class LocationResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Location');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Locations');
+    }
+
     public static function isDiscovered(): bool
     {
         if (app()->runningInConsole()) {

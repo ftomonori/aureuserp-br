@@ -14,4 +14,14 @@ class StateResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getModelLabel(): string
+    {
+        return __('State');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('States');
+    }
 }

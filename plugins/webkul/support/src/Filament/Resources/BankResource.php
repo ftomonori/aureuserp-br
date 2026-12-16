@@ -15,6 +15,16 @@ class BankResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Bank');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Banks');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('support::filament/resources/bank.navigation.group');

@@ -7,11 +7,17 @@ use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Project\Filament\Clusters\Configurations\Resources\TaskStageResource;
 
 class TaskStagesRelationManager extends RelationManager
 {
     protected static string $relationship = 'taskStages';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Task Stages');
+    }
 
     public function form(Schema $schema): Schema
     {

@@ -16,6 +16,11 @@ class PluginSettings extends Cluster
         return __('accounting::app.navigation.settings.label');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return static::getNavigationLabel();
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Accounting;

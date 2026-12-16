@@ -193,7 +193,7 @@
             @endif
 
             <div class="note">
-                Verify contents against packing list before accepting delivery.
+                {{ __('Verify contents against packing list before accepting delivery.') }}
             </div>
         </div>
     @endforeach

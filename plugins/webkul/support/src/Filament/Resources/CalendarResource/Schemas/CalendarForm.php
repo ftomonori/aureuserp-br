@@ -75,7 +75,7 @@ class CalendarForm
                                         Toggle::make('two_weeks_calendar')
                                             ->label(__('support::filament/resources/calendar.form.sections.flexibility.fields.two-weeks-calendar'))
                                             ->inline(false)
-                                            ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Enable alternating two-week work schedule'),
+                                            ->hintIcon('heroicon-o-question-mark-circle', tooltip: __('Enable alternating two-week work schedule')),
                                         Toggle::make('flexible_hours')
                                             ->label(__('support::filament/resources/calendar.form.sections.flexibility.fields.flexible-hours'))
                                             ->inline(false)

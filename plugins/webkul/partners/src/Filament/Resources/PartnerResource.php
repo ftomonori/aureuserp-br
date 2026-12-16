@@ -27,6 +27,16 @@ class PartnerResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return __('Partner');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Partners');
+    }
+
     public static function getGloballySearchableAttributes(): array
     {
         return ['name', 'email', 'phone'];

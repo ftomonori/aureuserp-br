@@ -30,6 +30,16 @@ class PaymentResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return __('Payment');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Payments');
+    }
+
     public static function getGloballySearchableAttributes(): array
     {
         return ['name', 'partner.name', 'amount'];

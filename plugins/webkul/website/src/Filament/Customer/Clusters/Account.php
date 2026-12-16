@@ -14,6 +14,11 @@ class Account extends Cluster
         return __('website::filament/customer/clusters/account.navigation.title');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return static::getNavigationLabel();
+    }
+
     // public static function canAccess(): bool
     // {
     //     return false;

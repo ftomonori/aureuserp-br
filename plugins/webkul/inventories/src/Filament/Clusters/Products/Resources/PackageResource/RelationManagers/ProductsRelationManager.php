@@ -5,10 +5,16 @@ namespace Webkul\Inventory\Filament\Clusters\Products\Resources\PackageResource\
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class ProductsRelationManager extends RelationManager
 {
     protected static string $relationship = 'quantities';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Quantities');
+    }
 
     public function table(Table $table): Table
     {

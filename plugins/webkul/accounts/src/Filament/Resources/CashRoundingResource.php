@@ -21,6 +21,16 @@ class CashRoundingResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Cash Rounding');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Cash Roundings');
+    }
+
     public static function isDiscovered(): bool
     {
         if (app()->runningInConsole()) {

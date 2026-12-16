@@ -20,6 +20,16 @@ class IncotermResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Incoterm');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Incoterms');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return IncotermForm::configure($schema);

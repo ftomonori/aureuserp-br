@@ -21,6 +21,16 @@ class TagResource extends Resource
 
     protected static ?string $cluster = Configurations::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('Tag');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Tags');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('projects::filament/clusters/configurations/resources/tag.navigation.title');

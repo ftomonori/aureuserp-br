@@ -22,7 +22,7 @@ class Navigation
         return [
             [
                 'id'          => 'inventory-operations',
-                'label'       => 'Inventory Operations',
+                'label'       => __('Inventory Operations'),
                 'icon'        => 'heroicon-m-arrows-right-left',
                 'native_icon' => 'swap_horiz',
                 'href'        => NativeApp::navigationUrl('barcode.dashboard'),
@@ -33,7 +33,7 @@ class Navigation
             ],
             [
                 'id'          => 'manufacturing-orders',
-                'label'       => 'Manufacturing Orders',
+                'label'       => __('barcode::app.manufacturing.title'),
                 'icon'        => 'heroicon-m-wrench-screwdriver',
                 'native_icon' => 'build',
                 'href'        => Manufacturing::isAvailable() ? NativeApp::navigationUrl('barcode.manufacturing-orders') : null,
@@ -42,7 +42,7 @@ class Navigation
             ],
             [
                 'id'          => 'inventory-adjustments',
-                'label'       => 'Inventory Adjustments',
+                'label'       => __('barcode::app.adjustments.title'),
                 'icon'        => 'heroicon-m-clipboard-document-list',
                 'native_icon' => 'inventory_2',
                 'href'        => NativeApp::navigationUrl('barcode.adjustments'),

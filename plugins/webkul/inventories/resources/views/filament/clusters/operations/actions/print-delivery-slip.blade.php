@@ -137,11 +137,11 @@
                         @endif
 
                         @if ($record->company->email)
-                            <div>Email: {{ $record->company->email }}</div>
+                            <div>{{ __('Email') }}: {{ $record->company->email }}</div>
                         @endif
 
                         @if ($record->company->phone)
-                            <div>Phone: {{ $record->company->phone }}</div>
+                            <div>{{ __('Phone') }}: {{ $record->company->phone }}</div>
                         @endif
                     @endif
                 </div>
@@ -176,11 +176,11 @@
                             @endif
 
                             @if ($record->partner->email)
-                                <div>Email: {{ $record->partner->email }}</div>
+                                <div>{{ __('Email') }}: {{ $record->partner->email }}</div>
                             @endif
 
                             @if ($record->partner->phone)
-                                <div>Phone: {{ $record->partner->phone }}</div>
+                                <div>{{ __('Phone') }}: {{ $record->partner->phone }}</div>
                             @endif
                         </div>
                     </div>

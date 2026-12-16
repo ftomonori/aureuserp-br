@@ -31,6 +31,16 @@ class PageResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    public static function getModelLabel(): string
+    {
+        return __('Page');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Pages');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('website::filament/admin/resources/page.navigation.title');

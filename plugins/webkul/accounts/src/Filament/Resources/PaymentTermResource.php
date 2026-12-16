@@ -33,6 +33,16 @@ class PaymentTermResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return __('Payment Term');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Payment Terms');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return PaymentTermForm::configure($schema);

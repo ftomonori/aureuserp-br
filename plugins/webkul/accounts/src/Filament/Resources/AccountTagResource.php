@@ -20,6 +20,16 @@ class AccountTagResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Account Tag');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Account Tags');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return AccountTagForm::configure($schema);

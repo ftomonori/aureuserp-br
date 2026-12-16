@@ -34,6 +34,16 @@ class LotResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
+    public static function getModelLabel(): string
+    {
+        return __('Lot/Serial Number');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Lots/Serial Numbers');
+    }
+
     public static function isDiscovered(): bool
     {
         if (app()->runningInConsole()) {

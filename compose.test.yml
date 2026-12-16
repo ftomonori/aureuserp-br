@@ -1,0 +1,41 @@
+# 2ª instância de teste do AureusERP com o código do master do fork (ftomonori/aureuserp-br).
+# Imagem construída a partir de docker/production/Dockerfile (instala tudo no build, código vem do GitHub).
+# Atualização (só quando pedido): powershell -File docker/test/deploy-master.ps1 [-Force]
+#   reconstrói a imagem se o master do GitHub mudou, recria o container mantendo o banco e roda as migrations.
+#   A tarefa agendada "AureusERP-BR deploy master" existe, mas fica DESATIVADA.
+# Subir:  docker compose -f compose.test.yml up -d
+# Parar:  docker compose -f compose.test.yml down
+# Plugin novo precisa ser instalado na mão, ex.:
+#   docker exec -u www-data aureuserp-br php artisan contacts:install --no-interaction
+name: aureuserp-br
+
+services:
+  app:
+    build:
+      context: ./docker/production
+      args:
+        REPO_URL: https://github.com/ftomonori/aureuserp-br.git
+        APP_REF: master
+        APP_COMMIT: ${APP_COMMIT:-unknown}
+      labels:
+        app.commit: ${APP_COMMIT:-unknown}
+    image: aureuserp-br:master
+    container_name: aureuserp-br
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8086:80"
+    env_file:
+      - path: docker/test/app.env # APP_KEY fixa, para não mudar a cada rebuild
+        required: false
+    environment:
+      APP_URL: http://localhost:8086
+      APP_ENV: local # em production o app força https e quebra o acesso local
+      APP_LOCALE: pt_BR
+      APP_TIMEZONE: America/Sao_Paulo
+    volumes:
+      - mysql:/var/lib/mysql
+      - storage:/var/www/aureuserp/storage/app
+
+volumes:
+  mysql:
+  storage:

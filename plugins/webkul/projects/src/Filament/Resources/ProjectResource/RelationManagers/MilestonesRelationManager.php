@@ -15,6 +15,11 @@ class MilestonesRelationManager extends RelationManager
 {
     protected static string $relationship = 'milestones';
 
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Milestones');
+    }
+
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
         return ProjectResource::getTaskSettings()->enable_milestones && $ownerRecord->allow_milestones;

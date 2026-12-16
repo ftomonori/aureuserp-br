@@ -36,6 +36,16 @@ class TaskResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    public static function getModelLabel(): string
+    {
+        return __('Task');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Tasks');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('projects::filament/resources/task.navigation.title');

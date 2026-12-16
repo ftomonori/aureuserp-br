@@ -26,6 +26,16 @@ class JobPositionResource extends Resource
 
     protected static ?string $cluster = Configurations::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('Job Position');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Job Positions');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('recruitments::filament/clusters/configurations/resources/job-position.navigation.group');

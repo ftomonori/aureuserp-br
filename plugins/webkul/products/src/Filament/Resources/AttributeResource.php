@@ -21,6 +21,16 @@ class AttributeResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Attribute');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Attributes');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return AttributeForm::configure($schema);

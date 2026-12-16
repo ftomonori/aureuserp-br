@@ -3,6 +3,7 @@
 namespace Webkul\Account\Filament\Resources\TaxResource\RelationManagers;
 
 use Filament\Resources\RelationManagers\RelationManager;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Account\Enums\DocumentType;
 use Webkul\Account\Traits\TaxPartition;
 
@@ -12,7 +13,10 @@ class DistributionForInvoiceRelationManager extends RelationManager
 
     protected static string $relationship = 'invoiceRepartitionLines';
 
-    protected static ?string $title = 'Distribution for Invoice';
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Distribution for Invoice');
+    }
 
     public function getDocumentType(): string
     {

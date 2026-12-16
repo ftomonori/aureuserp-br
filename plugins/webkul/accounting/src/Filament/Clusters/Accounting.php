@@ -16,6 +16,11 @@ class Accounting extends Cluster
         return __('accounting::filament/clusters/accounting.navigation.title');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return static::getNavigationLabel();
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Accounting;
