@@ -22,6 +22,11 @@ class TimesheetsRelationManager extends RelationManager
 {
     protected static string $relationship = 'timesheets';
 
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Timesheets');
+    }
+
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
         if (! settings(TimeSettings::class)->enable_timesheets) {

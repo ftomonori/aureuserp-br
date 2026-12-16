@@ -2,8 +2,8 @@
 
 return [
     'heading' => [
-        'title' => 'Applicants by Stage',
+        'title' => 'Candidatos por etapa',
     ],
 
-    'dataset' => 'Applicants',
+    'dataset' => 'Candidatos',
 ];

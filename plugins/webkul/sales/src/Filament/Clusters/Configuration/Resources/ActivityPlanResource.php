@@ -26,6 +26,16 @@ class ActivityPlanResource extends Resource
 
     protected static ?string $cluster = Configuration::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('Activity Plan');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Activity Plans');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('sales::filament/clusters/configurations/resources/activity-plan.navigation.title');

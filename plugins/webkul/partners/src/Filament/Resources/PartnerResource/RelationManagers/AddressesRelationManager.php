@@ -5,11 +5,17 @@ namespace Webkul\Partner\Filament\Resources\PartnerResource\RelationManagers;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Partner\Filament\Resources\AddressResource;
 
 class AddressesRelationManager extends RelationManager
 {
     protected static string $relationship = 'addresses';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Addresses');
+    }
 
     public function isReadOnly(): bool
     {

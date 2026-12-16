@@ -33,6 +33,16 @@ class RouteResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Route');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Routes');
+    }
+
     public static function isDiscovered(): bool
     {
         if (app()->runningInConsole()) {

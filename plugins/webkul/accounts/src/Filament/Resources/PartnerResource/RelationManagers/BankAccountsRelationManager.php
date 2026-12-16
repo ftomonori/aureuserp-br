@@ -7,11 +7,17 @@ use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Partner\Filament\Resources\BankAccountResource;
 
 class BankAccountsRelationManager extends RelationManager
 {
     protected static string $relationship = 'bankAccounts';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Bank Accounts');
+    }
 
     public function form(Schema $schema): Schema
     {

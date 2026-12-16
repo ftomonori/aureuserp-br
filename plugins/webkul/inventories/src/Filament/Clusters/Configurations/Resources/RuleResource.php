@@ -32,6 +32,16 @@ class RuleResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Rule');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Rules');
+    }
+
     public static function isDiscovered(): bool
     {
         if (app()->runningInConsole()) {

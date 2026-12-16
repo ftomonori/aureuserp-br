@@ -26,6 +26,16 @@ class VendorPriceResource extends Resource
 
     protected static ?string $cluster = Configurations::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('Vendor Price');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Vendor Prices');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('purchases::filament/admin/clusters/configurations/resources/vendor-price.navigation.title');

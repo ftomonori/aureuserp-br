@@ -22,6 +22,16 @@ class ReplenishmentResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Replenishment Rule');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Replenishment Rules');
+    }
+
     public static function canAccess(): bool
     {
         return false;

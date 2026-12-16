@@ -18,6 +18,16 @@ class BankAccountResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-banknotes';
 
+    public static function getModelLabel(): string
+    {
+        return __('Bank Account');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Bank Accounts');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('partners::filament/resources/bank-account.navigation.group');

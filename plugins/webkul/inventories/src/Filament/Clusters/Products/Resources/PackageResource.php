@@ -33,6 +33,16 @@ class PackageResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    public static function getModelLabel(): string
+    {
+        return __('Package');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Packages');
+    }
+
     public static function isDiscovered(): bool
     {
         if (app()->runningInConsole()) {

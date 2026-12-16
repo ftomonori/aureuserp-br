@@ -31,6 +31,16 @@ class PackageTypeResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Package Type');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Package Types');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('inventories::filament/clusters/configurations/resources/package-type.navigation.group');

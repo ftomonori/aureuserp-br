@@ -192,8 +192,8 @@ class TaxForm
                             ->icon('heroicon-o-banknotes')
                             ->visible(fn (Get $get): bool => TaxResource::normalizeAmountType($get('amount_type')) !== AmountType::GROUP->value)
                             ->schema([
-                                Section::make('Invoice & Refund Distribution')
-                                    ->description('Define how this tax affects accounts for invoices and refunds.')
+                                Section::make(__('Invoice & Refund Distribution'))
+                                    ->description(__('Define how this tax affects accounts for invoices and refunds.'))
                                     ->schema([
                                         Group::make()
                                             ->schema([

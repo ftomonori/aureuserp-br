@@ -7,12 +7,18 @@ use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Partner\Filament\Resources\PartnerResource;
 
 class ContactsRelationManager extends RelationManager
 {
     protected static string $relationship = 'contacts';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Contacts');
+    }
 
     public function isReadOnly(): bool
     {

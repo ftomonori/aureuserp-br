@@ -46,10 +46,10 @@ enum ApplicationStatus: string implements HasColor, HasIcon, HasLabel
     public static function options(): array
     {
         return [
-            self::ONGOING->value  => 'Ongoing',
-            self::HIRED->value    => 'Hired',
-            self::REFUSED->value  => 'Refused',
-            self::ARCHIVED->value => 'Archived',
+            self::ONGOING->value  => __('Ongoing'),
+            self::HIRED->value    => __('Hired'),
+            self::REFUSED->value  => __('Refused'),
+            self::ARCHIVED->value => __('Archived'),
         ];
     }
 }

@@ -22,6 +22,16 @@ class ProjectStageResource extends Resource
 
     protected static ?string $cluster = Configurations::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('Project Stage');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Project Stages');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('projects::filament/clusters/configurations/resources/project-stage.navigation.title');

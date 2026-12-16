@@ -23,8 +23,6 @@ class PublicHolidayResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $modelLabel = 'Public Holiday';
-
     public static function getModelLabel(): string
     {
         return __('time-off::filament/clusters/configurations/resources/public-holiday.title');

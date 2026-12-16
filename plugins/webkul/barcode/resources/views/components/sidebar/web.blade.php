@@ -8,7 +8,7 @@
         <strong class="block text-lg leading-6 font-semibold text-gray-950">{{ __('barcode::app.navigation.label') }}</strong>
     </div>
 
-    <nav class="flex flex-col gap-1.5" aria-label="Barcode navigation">
+    <nav class="flex flex-col gap-1.5" aria-label="{{ __('Barcode navigation') }}">
         @foreach ($items as $item)
             @if ($item['disabled'])
                 <button type="button" class="grid min-h-12 w-full grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 gap-y-1 rounded-xl border border-transparent px-3 py-2.5 text-left text-gray-600 opacity-70" disabled aria-disabled="true">

@@ -14,6 +14,11 @@ class Vendors extends Cluster
         return __('invoices::filament/clusters/vendors.navigation.title');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return static::getNavigationLabel();
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Invoice;

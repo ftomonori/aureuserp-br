@@ -5,7 +5,7 @@ return [
     'meta_description' => 'AureusERP - Sistema moderno de planejamento de recursos empresariais',
 
     'nav' => [
-        'dashboard' => 'Dashboard',
+        'dashboard' => 'Painel',
         'login'     => 'Entrar',
         'register'  => 'Cadastrar',
     ],

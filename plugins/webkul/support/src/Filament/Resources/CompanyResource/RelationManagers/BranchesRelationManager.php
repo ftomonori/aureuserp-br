@@ -39,6 +39,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Support\Models\Country;
 use Webkul\Support\Models\Currency;
@@ -46,6 +47,11 @@ use Webkul\Support\Models\Currency;
 class BranchesRelationManager extends RelationManager
 {
     protected static string $relationship = 'branches';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Branches');
+    }
 
     protected static ?string $recordTitleAttribute = 'name';
 

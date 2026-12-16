@@ -147,7 +147,7 @@ class FieldResource extends Resource
 
     protected static function resourceLabel(string $resource): string
     {
-        return str(class_basename($resource))->beforeLast('Resource')->headline()->toString();
+        return str($resource::getModelLabel())->ucfirst()->toString();
     }
 
     public static function getPages(): array

@@ -138,7 +138,7 @@
                     style="position:absolute;top:0;bottom:0;right:0;width:6px;cursor:col-resize;"
                     onmouseover="this.style.background='rgba(99,102,241,0.4)'"
                     onmouseout="this.style.background='transparent'"
-                    title="Drag to resize"
+                    title="{{ __('Drag to resize') }}"
                 ></div>
             </nav>
         </aside>

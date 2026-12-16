@@ -26,6 +26,16 @@ class MilestoneResource extends Resource
 
     protected static ?string $cluster = Configurations::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('Milestone');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Milestones');
+    }
+
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->whereHas('project');

@@ -23,6 +23,16 @@ class UOMCategoryResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('UoM Category');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('UoM Categories');
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Setting;

@@ -24,6 +24,16 @@ class CategoryResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return __('Category');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Categories');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('blogs::filament/admin/clusters/configurations/resources/category.navigation.title');

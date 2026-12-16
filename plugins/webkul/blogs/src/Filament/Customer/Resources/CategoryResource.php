@@ -18,6 +18,16 @@ class CategoryResource extends Resource
 
     protected static bool $shouldSkipAuthorization = true;
 
+    public static function getModelLabel(): string
+    {
+        return __('Category');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Categories');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('blogs::filament/customer/resources/category.navigation.title');

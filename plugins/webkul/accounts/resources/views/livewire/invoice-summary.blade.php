@@ -112,7 +112,7 @@
                                 
                                 @if (isset($line['date']))
                                     <div class="text-xs text-gray-500 dark:text-gray-400">
-                                        Paid on {{ $line['date']->format('M D, Y') }}
+                                        {{ __('Paid on :date', ['date' => format_date($line['date'])]) }}
                                     </div>
                                 @endif
                             </div>
@@ -162,7 +162,7 @@
 
                 <div class="invoice-item total font-bold">
                     <span>
-                        Amount Due
+                        {{ __('Amount Due') }}
                     </span>
 
                     <span>

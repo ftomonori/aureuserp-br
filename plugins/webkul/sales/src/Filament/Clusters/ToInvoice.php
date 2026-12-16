@@ -14,6 +14,11 @@ class ToInvoice extends Cluster
         return __('sales::filament/clusters/to-invoice.navigation.title');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return static::getNavigationLabel();
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Sale;

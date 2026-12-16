@@ -16,6 +16,11 @@ class Customers extends Cluster
         return __('accounting::filament/clusters/customers.navigation.title');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return static::getNavigationLabel();
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Accounting;

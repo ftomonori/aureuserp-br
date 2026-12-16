@@ -15,6 +15,16 @@ class TitleResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Title');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Titles');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return TitleForm::configure($schema);

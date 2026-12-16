@@ -37,6 +37,16 @@ class BillResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Vendor Bill');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Vendor Bills');
+    }
+
     public static function getGlobalSearchResultDetails(Model $record): array
     {
         return [

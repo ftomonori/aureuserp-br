@@ -30,6 +30,16 @@ class ActivityTypeResource extends Resource
 
     protected static ?string $pluginName = 'support';
 
+    public static function getModelLabel(): string
+    {
+        return __('Activity Type');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Activity Types');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return ActivityTypeForm::configure($schema);

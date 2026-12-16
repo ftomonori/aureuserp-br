@@ -166,7 +166,7 @@ class PartnerInfolist
         return Tab::make(__('partners::filament/resources/partner.infolist.tabs.sales-purchase.title'))
             ->icon('heroicon-o-currency-dollar')
             ->schema(array_merge([
-                Section::make('Sales')
+                Section::make(__('Sales'))
                     ->schema(array_merge([
                         TextEntry::make('user.name')
                             ->label(__('partners::filament/resources/partner.infolist.tabs.sales-purchase.fields.responsible'))
@@ -174,7 +174,7 @@ class PartnerInfolist
                     ], Registry::renderInfolist('sales.fields')))
                     ->columns(1),
 
-                Section::make('Others')
+                Section::make(__('Others'))
                     ->schema([
                         TextEntry::make('company_registry')
                             ->label(__('partners::filament/resources/partner.infolist.tabs.sales-purchase.fields.company-id'))

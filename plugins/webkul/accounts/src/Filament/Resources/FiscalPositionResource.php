@@ -25,6 +25,16 @@ class FiscalPositionResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Fiscal Position');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Fiscal Positions');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return FiscalPositionForm::configure($schema);

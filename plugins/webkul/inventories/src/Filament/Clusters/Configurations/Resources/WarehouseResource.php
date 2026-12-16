@@ -36,6 +36,16 @@ class WarehouseResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Warehouse');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Warehouses');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('inventories::filament/clusters/configurations/resources/warehouse.navigation.group');

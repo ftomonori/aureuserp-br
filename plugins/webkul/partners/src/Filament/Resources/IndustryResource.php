@@ -15,6 +15,16 @@ class IndustryResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('Industry');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Industries');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('partners::filament/resources/industry.navigation.title');

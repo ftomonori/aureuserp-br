@@ -238,28 +238,28 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
         if (filled($this->search)) {
             $filters[] = [
                 'key'   => 'search',
-                'label' => "Search: \"{$this->search}\"",
+                'label' => __('chatter::filament/resources/actions/chatter/filters-action.fields.search').': "'.$this->search.'"',
             ];
         }
 
         if ($this->filterType !== 'all') {
             $filters[] = [
                 'key'   => 'filterType',
-                'label' => 'Type: '.ucfirst($this->filterType),
+                'label' => __('chatter::filament/resources/actions/chatter/filters-action.fields.type').': '.__('chatter::filament/resources/actions/chatter/filters-action.type-options.'.$this->filterType),
             ];
         }
 
         if (filled($this->dateRange)) {
             $filters[] = [
                 'key'   => 'dateRange',
-                'label' => 'Date: '.$this->getDateRangeLabel(),
+                'label' => __('chatter::filament/resources/actions/chatter/filters-action.fields.date').': '.$this->getDateRangeLabel(),
             ];
         }
 
         if ($this->pinnedOnly) {
             $filters[] = [
                 'key'   => 'pinnedOnly',
-                'label' => 'Pinned only',
+                'label' => __('chatter::filament/resources/actions/chatter/filters-action.fields.pinned-only'),
             ];
         }
 
@@ -318,15 +318,11 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
 
     private function getDateRangeLabel(): string
     {
-        return match ($this->dateRange) {
-            'today'     => 'Today',
-            'yesterday' => 'Yesterday',
-            'week'      => 'Last 7 days',
-            'month'     => 'Last 30 days',
-            'quarter'   => 'Last 3 months',
-            'year'      => 'Last year',
-            default     => 'Unknown range',
-        };
+        if (in_array($this->dateRange, ['today', 'yesterday', 'week', 'month', 'quarter', 'year'], true)) {
+            return __('chatter::filament/resources/actions/chatter/filters-action.date-options.'.$this->dateRange);
+        }
+
+        return __('Unknown range');
     }
 
     private function getBaseQuery()

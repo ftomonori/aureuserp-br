@@ -16,7 +16,7 @@
         <div class="mb-3" x-show="scannerError" x-cloak>
             <x-filament::callout icon="heroicon-o-exclamation-triangle" color="warning">
                 <x-slot name="heading">
-                    Camera unavailable
+                    {{ __('barcode::app.operation.camera-unavailable') }}
                 </x-slot>
 
                 <x-slot name="description">

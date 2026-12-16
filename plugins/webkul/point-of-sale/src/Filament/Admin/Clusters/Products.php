@@ -16,6 +16,11 @@ class Products extends Cluster
         return __('point-of-sale::filament/admin/clusters/products.navigation.title');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return static::getNavigationLabel();
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::PointOfSale;

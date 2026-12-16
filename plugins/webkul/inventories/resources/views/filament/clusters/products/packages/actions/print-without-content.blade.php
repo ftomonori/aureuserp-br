@@ -91,11 +91,11 @@
                         <div class="record-name">{{ strtoupper($record->name) }}</div>
 
                         @if ($record->packageType)
-                            <div class="package-info">Package Type: {{ $record->packageType->name }}</div>
+                            <div class="package-info">{{ __('Package Type') }}: {{ $record->packageType->name }}</div>
                         @endif
 
                         @if ($record->pack_date)
-                            <div class="package-info">Pack Date: {{ $record->pack_date }}</div>
+                            <div class="package-info">{{ __('Pack Date') }}: {{ $record->pack_date }}</div>
                         @endif
                         
                         <div class="barcode-container">
