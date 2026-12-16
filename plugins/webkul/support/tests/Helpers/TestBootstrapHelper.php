@@ -12,6 +12,8 @@ class TestBootstrapHelper
 {
     private const BOOTSTRAP_CONNECTION = 'test_bootstrap';
 
+    private const TEST_ADMIN_EMAIL = 'admin@example.com';
+
     private static bool $isERPInstalled = false;
 
     private static array $installedPlugins = [];
@@ -224,19 +226,40 @@ class TestBootstrapHelper
 
         static::dropStalePluginMigrationPaths();
 
-        Artisan::call('migrate:fresh', ['--force' => true]);
+        if (static::canReuseInstalledDatabase()) {
+            Artisan::call('migrate', ['--force' => true]);
+        } else {
+            Artisan::call('migrate:fresh', ['--force' => true]);
 
-        Artisan::call('erp:install', [
-            '--force'          => true,
-            '--no-interaction' => true,
-            '--admin-name'     => 'Test Admin',
-            '--admin-email'    => 'admin@example.com',
-            '--admin-password' => 'admin123',
-        ]);
+            Artisan::call('erp:install', [
+                '--force'          => true,
+                '--no-interaction' => true,
+                '--admin-name'     => 'Test Admin',
+                '--admin-email'    => static::TEST_ADMIN_EMAIL,
+                '--admin-password' => 'admin123',
+            ]);
+        }
 
         static::$isERPInstalled = true;
 
         static::bootInstalledPluginProviders();
+    }
+
+    /**
+     * Opt-in (TEST_REUSE_DATABASE=true): keep a test database where the ERP is
+     * already installed instead of rebuilding it on every run, applying only
+     * new core migrations. The admin user is created last by erp:install, so
+     * its presence means the previous install finished.
+     */
+    private static function canReuseInstalledDatabase(): bool
+    {
+        if (! filter_var(env('TEST_REUSE_DATABASE', false), FILTER_VALIDATE_BOOL)) {
+            return false;
+        }
+
+        return Schema::hasTable('plugins')
+            && Schema::hasTable('users')
+            && DB::table('users')->where('email', static::TEST_ADMIN_EMAIL)->exists();
     }
 
     private static function dropStalePluginMigrationPaths(): void
