@@ -11,8 +11,8 @@ return [
                         'title' => 'Informações da filial',
 
                         'fields' => [
-                            'company-name'        => 'Nome da empresa',
-                            'registration-number' => 'Número de registro',
+                            'company-name'        => 'Razão social',
+                            'registration-number' => 'NIRE',
                             'tax-id'              => 'Identificação fiscal',
                             'tax-id-tooltip'      => 'O ID fiscal é um identificador único da sua empresa.',
                             'color'               => 'Cor',
@@ -38,8 +38,8 @@ return [
                         'title' => 'Informações de endereço',
 
                         'fields' => [
-                            'street1'                => 'Rua 1',
-                            'street2'                => 'Rua 2',
+                            'street1'                => 'Endereço',
+                            'street2'                => 'Complemento',
                             'city'                   => 'Cidade',
                             'zip'                    => 'CEP',
                             'country'                => 'País',
@@ -88,7 +88,7 @@ return [
                         'fields' => [
                             'email-address' => 'Endereço de e-mail',
                             'phone-number'  => 'Número de telefone',
-                            'mobile-number' => 'Número de telefone',
+                            'mobile-number' => 'Celular',
                         ],
                     ],
                 ],
@@ -194,8 +194,8 @@ return [
                         'title' => 'Informações da filial',
 
                         'entries' => [
-                            'company-name'                => 'Nome da empresa',
-                            'registration-number'         => 'Número de registro',
+                            'company-name'                => 'Razão social',
+                            'registration-number'         => 'NIRE',
                             'tax-id'                      => 'Identificação fiscal',
                             'registration-number-tooltip' => 'O ID fiscal é um identificador único da sua empresa.',
                             'color'                       => 'Cor',
@@ -219,8 +219,8 @@ return [
                         'title' => 'Informações de endereço',
 
                         'entries' => [
-                            'street1'                => 'Rua 1',
-                            'street2'                => 'Rua 2',
+                            'street1'                => 'Endereço',
+                            'street2'                => 'Complemento',
                             'city'                   => 'Cidade',
                             'zip'                    => 'CEP',
                             'country'                => 'País',
@@ -269,7 +269,7 @@ return [
                         'entries' => [
                             'email-address' => 'Endereço de e-mail',
                             'phone-number'  => 'Número de telefone',
-                            'mobile-number' => 'Número de telefone',
+                            'mobile-number' => 'Celular',
                         ],
                     ],
                 ],

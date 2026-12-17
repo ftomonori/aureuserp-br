@@ -18,6 +18,7 @@ use Webkul\Partner\Models\Partner;
 use Webkul\Security\Models\User;
 use Webkul\Security\Traits\HasOwnershipScope;
 use Webkul\Support\Database\Factories\CompanyFactory;
+use Webkul\Support\Enums\TaxRegime;
 use Webkul\Support\Models\Scopes\CompanyScope;
 use Webkul\Support\Traits\RestrictToAllowedCompanies;
 
@@ -33,15 +34,21 @@ class Company extends Model implements Sortable
     protected $fillable = [
         'sort',
         'name',
+        'trade_name',
         'company_id',
         'parent_id',
         'tax_id',
+        'state_registration',
+        'municipal_registration',
+        'tax_regime',
+        'cnae',
         'registration_number',
         'email',
         'phone',
         'mobile',
         'street1',
         'street2',
+        'neighborhood',
         'city',
         'zip',
         'state_id',
@@ -55,6 +62,16 @@ class Company extends Model implements Sortable
         'partner_id',
         'website',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'tax_regime' => TaxRegime::class,
+        ];
+    }
 
     public $sortable = [
         'order_column_name'  => 'sort',
@@ -177,6 +194,7 @@ class Company extends Model implements Sortable
                     'color'            => $company->color,
                     'street1'          => $company->street1,
                     'street2'          => $company->street2,
+                    'neighborhood'     => $company->neighborhood,
                     'city'             => $company->city,
                     'zip'              => $company->zip,
                     'state_id'         => $company->state_id,
@@ -222,6 +240,7 @@ class Company extends Model implements Sortable
                     'color'            => $company->color,
                     'street1'          => $company->street1,
                     'street2'          => $company->street2,
+                    'neighborhood'     => $company->neighborhood,
                     'city'             => $company->city,
                     'zip'              => $company->zip,
                     'state_id'         => $company->state_id,

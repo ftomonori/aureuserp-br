@@ -41,6 +41,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Webkul\Partner\Support\BrazilianRegistryLookup;
+use Webkul\Support\Filament\Resources\CompanyResource\Schemas\BrazilianCompanyFields;
 use Webkul\Support\Models\Country;
 use Webkul\Support\Models\Currency;
 
@@ -65,6 +67,10 @@ class BranchesRelationManager extends RelationManager
                             ->schema([
                                 Section::make(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.general-information.sections.branch-information.title'))
                                     ->schema([
+                                        BrazilianCompanyFields::taxId(
+                                            __('support::filament/resources/company/relation-managers/manage-branch.form.tabs.general-information.sections.branch-information.fields.tax-id'),
+                                            __('support::filament/resources/company/relation-managers/manage-branch.form.tabs.general-information.sections.branch-information.fields.tax-id-tooltip'),
+                                        ),
                                         TextInput::make('name')
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.general-information.sections.branch-information.fields.company-name'))
                                             ->required()
@@ -74,16 +80,17 @@ class BranchesRelationManager extends RelationManager
                                                 'unique' => 'Branch name already exists. Please use a unique name.',
                                             ])
                                             ->live(onBlur: true),
+                                        BrazilianCompanyFields::tradeName(),
                                         TextInput::make('registration_number')
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.general-information.sections.branch-information.fields.registration-number')),
                                         TextInput::make('company_id')
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.general-information.sections.branch-information.fields.company-id'))
                                             ->unique(ignoreRecord: true)
                                             ->hintIcon('heroicon-o-question-mark-circle', tooltip: __('support::filament/resources/company/relation-managers/manage-branch.form.tabs.general-information.sections.branch-information.fields.company-id-tooltip')),
-                                        TextInput::make('tax_id')
-                                            ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.general-information.sections.branch-information.fields.tax-id'))
-                                            ->unique(ignoreRecord: true)
-                                            ->hintIcon('heroicon-o-question-mark-circle', tooltip: __('support::filament/resources/company/relation-managers/manage-branch.form.tabs.general-information.sections.branch-information.fields.tax-id-tooltip')),
+                                        BrazilianCompanyFields::stateRegistration(),
+                                        BrazilianCompanyFields::municipalRegistration(),
+                                        BrazilianCompanyFields::taxRegime(),
+                                        BrazilianCompanyFields::cnae(),
                                         ColorPicker::make('color')
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.general-information.sections.branch-information.fields.color'))
                                             ->hexColor(),
@@ -113,18 +120,18 @@ class BranchesRelationManager extends RelationManager
                                     ->schema([
                                         Group::make()
                                             ->schema([
+                                                BrazilianCompanyFields::zip(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.address-information.fields.zip-code')),
                                                 TextInput::make('street1')
                                                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.address-information.fields.street1')),
                                                 TextInput::make('street2')
                                                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.address-information.fields.street2')),
+                                                BrazilianCompanyFields::neighborhood(),
                                                 TextInput::make('city')
                                                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.address-information.fields.city')),
-                                                TextInput::make('zip')
-                                                    ->live()
-                                                    ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.address-information.fields.zip-code')),
                                                 Select::make('country_id')
                                                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.address-information.fields.country'))
                                                     ->relationship(name: 'country', titleAttribute: 'name')
+                                                    ->default(fn (): ?int => $this->getOwnerRecord()->country_id ?? BrazilianRegistryLookup::brazilId())
                                                     ->afterStateUpdated(fn (Set $set) => $set('state_id', null))
                                                     ->searchable()
                                                     ->preload()
@@ -236,12 +243,8 @@ class BranchesRelationManager extends RelationManager
                             ->schema([
                                 Section::make(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.contact-information.sections.contact-information.title'))
                                     ->schema([
-                                        TextInput::make('phone')
-                                            ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.contact-information.sections.contact-information.fields.phone-number'))
-                                            ->tel(),
-                                        TextInput::make('mobile')
-                                            ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.contact-information.sections.contact-information.fields.mobile-number'))
-                                            ->tel(),
+                                        BrazilianCompanyFields::phone('phone', __('support::filament/resources/company/relation-managers/manage-branch.form.tabs.contact-information.sections.contact-information.fields.phone-number')),
+                                        BrazilianCompanyFields::phone('mobile', __('support::filament/resources/company/relation-managers/manage-branch.form.tabs.contact-information.sections.contact-information.fields.mobile-number')),
                                         TextInput::make('email')
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.contact-information.sections.contact-information.fields.email-address'))
                                             ->email(),
@@ -433,6 +436,21 @@ class BranchesRelationManager extends RelationManager
                                             ->icon('heroicon-o-currency-dollar')
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.infolist.tabs.general-information.sections.branch-information.entries.tax-id')),
+                                        TextEntry::make('trade_name')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.trade-name')),
+                                        TextEntry::make('state_registration')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.state-registration')),
+                                        TextEntry::make('municipal_registration')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.municipal-registration')),
+                                        TextEntry::make('tax_regime')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.tax-regime')),
+                                        TextEntry::make('cnae')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.cnae')),
                                         TextEntry::make('color')
                                             ->icon('heroicon-o-swatch')
                                             ->placeholder('—')
@@ -462,6 +480,9 @@ class BranchesRelationManager extends RelationManager
                                         TextEntry::make('street2')
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.infolist.tabs.address-information.sections.address-information.entries.street2')),
+                                        TextEntry::make('neighborhood')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.neighborhood')),
                                         TextEntry::make('city')
                                             ->icon('heroicon-o-building-library')
                                             ->placeholder('—')

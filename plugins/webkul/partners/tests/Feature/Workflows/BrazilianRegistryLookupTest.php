@@ -84,6 +84,28 @@ it('maps Receita Federal CNPJ data to partner fields', function () {
     ]);
 });
 
+it('maps CNAE, foundation date and taxation from CNPJ data', function () {
+    Http::fake(['brasilapi.com.br/*' => Http::response(brasilApiCnpj([
+        'cnae_fiscal'           => 4711302,
+        'data_inicio_atividade' => '2010-01-05',
+        'opcao_pelo_simples'    => true,
+        'opcao_pelo_mei'        => false,
+        'regime_tributario'     => [
+            ['ano' => 2024, 'forma_de_tributacao' => 'LUCRO PRESUMIDO'],
+            ['ano' => 2022, 'forma_de_tributacao' => 'LUCRO REAL'],
+        ],
+    ]))]);
+
+    expect(BrazilianRegistryLookup::cnpj('11222333000181'))->toMatchArray([
+        'trade_name'   => 'EXEMPLO',
+        'cnae'         => '4711-3/02',
+        'founded_date' => '2010-01-05',
+        'is_simples'   => true,
+        'is_mei'       => false,
+        'taxation'     => 'LUCRO PRESUMIDO',
+    ]);
+});
+
 it('flags a CNPJ that is not active', function () {
     Http::fake(['brasilapi.com.br/*' => Http::response(brasilApiCnpj(['descricao_situacao_cadastral' => 'BAIXADA']))]);
 

@@ -85,6 +85,7 @@ class SupportServiceProvider extends PackageServiceProvider
                 '2026_08_03_120000_create_sequences_table',
                 '2026_11_02_000001_alter_currencies_rounding_precision',
                 '2026_11_06_100000_add_key_to_unit_of_measures_tables',
+                '2026_12_17_100000_add_brazilian_columns_to_companies_table',
             ])
             ->runsMigrations()
             ->hasSettings([

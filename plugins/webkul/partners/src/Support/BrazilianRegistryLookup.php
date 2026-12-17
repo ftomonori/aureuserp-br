@@ -36,7 +36,9 @@ class BrazilianRegistryLookup
      * @return array{
      *     name: ?string, trade_name: ?string, street1: ?string, street2: ?string,
      *     neighborhood: ?string, city: ?string, zip: ?string, state_code: ?string, phone: ?string,
-     *     mobile: ?string, email: ?string, status: ?string, is_active: bool
+     *     mobile: ?string, email: ?string, status: ?string, is_active: bool,
+     *     cnae: ?string, cnae_description: ?string, founded_date: ?string,
+     *     is_simples: ?bool, is_mei: ?bool, taxation: ?string
      * }|null
      */
     public static function cnpj(?string $cnpj): ?array
@@ -128,7 +130,51 @@ class BrazilianRegistryLookup
             'email'        => filled($data['email'] ?? null) ? mb_strtolower(trim($data['email'])) : null,
             'status'       => $status,
             'is_active'    => $status === null || mb_strtoupper($status) === 'ATIVA',
+
+            'cnae'             => static::formatCnae($data['cnae_fiscal'] ?? null),
+            'cnae_description' => static::clean($data['cnae_fiscal_descricao'] ?? null),
+            'founded_date'     => static::date($data['data_inicio_atividade'] ?? null),
+            'is_simples'       => is_bool($data['opcao_pelo_simples'] ?? null) ? $data['opcao_pelo_simples'] : null,
+            'is_mei'           => is_bool($data['opcao_pelo_mei'] ?? null) ? $data['opcao_pelo_mei'] : null,
+            'taxation'         => static::latestTaxation($data['regime_tributario'] ?? null),
         ];
+    }
+
+    /**
+     * CNAE as 9999-9/99 (e.g. 6201-5/01).
+     */
+    public static function formatCnae(mixed $value): ?string
+    {
+        $digits = str_pad(preg_replace('/\D/', '', (string) $value), 7, '0', STR_PAD_LEFT);
+
+        if ((int) $digits === 0) {
+            return null;
+        }
+
+        return substr($digits, 0, 4).'-'.substr($digits, 4, 1).'/'.substr($digits, 5, 2);
+    }
+
+    /**
+     * Most recent "forma de tributação" (LUCRO REAL, LUCRO PRESUMIDO...)
+     * declared by the company, when the Receita Federal publishes it.
+     */
+    protected static function latestTaxation(mixed $regimes): ?string
+    {
+        if (! is_array($regimes)) {
+            return null;
+        }
+
+        $latest = collect($regimes)
+            ->filter(fn (mixed $regime): bool => is_array($regime) && filled($regime['forma_de_tributacao'] ?? null))
+            ->sortByDesc(fn (array $regime): int => (int) ($regime['ano'] ?? 0))
+            ->first();
+
+        return $latest ? mb_strtoupper(static::clean($latest['forma_de_tributacao'])) : null;
+    }
+
+    protected static function date(mixed $value): ?string
+    {
+        return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : null;
     }
 
     public static function brazilId(): ?int

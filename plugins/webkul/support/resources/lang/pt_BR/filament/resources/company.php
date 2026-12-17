@@ -16,8 +16,8 @@ return [
             'company-information' => [
                 'title'  => 'Informações da empresa',
                 'fields' => [
-                    'name'                => 'Nome da empresa',
-                    'registration-number' => 'Número de registro',
+                    'name'                => 'Razão social',
+                    'registration-number' => 'NIRE',
                     'company-id'          => 'ID da empresa',
                     'tax-id'              => 'Identificação fiscal',
                     'tax-id-tooltip'      => 'O ID fiscal é um identificador único da sua empresa.',
@@ -29,8 +29,8 @@ return [
                 'title' => 'Informações de endereço',
 
                 'fields' => [
-                    'street1'        => 'Rua 1',
-                    'street2'        => 'Rua 2',
+                    'street1'        => 'Endereço',
+                    'street2'        => 'Complemento',
                     'city'           => 'Cidade',
                     'zipcode'        => 'CEP',
                     'country'        => 'País',
@@ -79,7 +79,7 @@ return [
                 'fields' => [
                     'email'  => 'Endereço de e-mail',
                     'phone'  => 'Número de telefone',
-                    'mobile' => 'Número de telefone',
+                    'mobile' => 'Celular',
                 ],
             ],
         ],
@@ -203,8 +203,8 @@ return [
             'company-information' => [
                 'title'   => 'Informações da empresa',
                 'entries' => [
-                    'name'                => 'Nome da empresa',
-                    'registration-number' => 'Número de registro',
+                    'name'                => 'Razão social',
+                    'registration-number' => 'NIRE',
                     'company-id'          => 'ID da empresa',
                     'tax-id'              => 'Identificação fiscal',
                     'tax-id-tooltip'      => 'O ID fiscal é um identificador único da sua empresa.',
@@ -216,8 +216,8 @@ return [
                 'title' => 'Informações de endereço',
 
                 'entries' => [
-                    'street1'        => 'Rua 1',
-                    'street2'        => 'Rua 2',
+                    'street1'        => 'Endereço',
+                    'street2'        => 'Complemento',
                     'city'           => 'Cidade',
                     'zipcode'        => 'CEP',
                     'country'        => 'País',
@@ -266,7 +266,7 @@ return [
                 'entries' => [
                     'email'  => 'Endereço de e-mail',
                     'phone'  => 'Número de telefone',
-                    'mobile' => 'Número de telefone',
+                    'mobile' => 'Celular',
                 ],
             ],
         ],

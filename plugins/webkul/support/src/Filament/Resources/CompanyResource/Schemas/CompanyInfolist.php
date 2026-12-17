@@ -10,6 +10,8 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Webkul\Partner\Support\BrazilianDocument;
+use Webkul\Support\Models\Company;
 
 class CompanyInfolist
 {
@@ -24,10 +26,31 @@ class CompanyInfolist
                             ->schema([
                                 Section::make(__('support::filament/resources/company.infolist.sections.company-information.title'))
                                     ->schema([
+                                        TextEntry::make('tax_id')
+                                            ->icon('heroicon-o-identification')
+                                            ->placeholder('—')
+                                            ->label(fn (Company $record): string => BrazilianDocument::appliesToCountry($record->country_id)
+                                                ? __('support::brazil/company.cnpj')
+                                                : __('support::filament/resources/company.infolist.sections.company-information.entries.tax-id')),
                                         TextEntry::make('name')
                                             ->icon('heroicon-o-building-office')
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company.infolist.sections.company-information.entries.name')),
+                                        TextEntry::make('trade_name')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.trade-name')),
+                                        TextEntry::make('state_registration')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.state-registration')),
+                                        TextEntry::make('municipal_registration')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.municipal-registration')),
+                                        TextEntry::make('tax_regime')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.tax-regime')),
+                                        TextEntry::make('cnae')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.cnae')),
                                         TextEntry::make('registration_number')
                                             ->icon('heroicon-o-document-text')
                                             ->placeholder('—')
@@ -36,10 +59,6 @@ class CompanyInfolist
                                             ->icon('heroicon-o-identification')
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company.infolist.sections.company-information.entries.company-id')),
-                                        TextEntry::make('tax_id')
-                                            ->icon('heroicon-o-currency-dollar')
-                                            ->placeholder('—')
-                                            ->label(__('support::filament/resources/company.infolist.sections.company-information.entries.tax-id')),
                                         TextEntry::make('website')
                                             ->icon('heroicon-o-globe-alt')
                                             ->placeholder('—')
@@ -56,6 +75,9 @@ class CompanyInfolist
                                         TextEntry::make('street2')
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company.infolist.sections.address-information.entries.street2')),
+                                        TextEntry::make('neighborhood')
+                                            ->placeholder('—')
+                                            ->label(__('support::brazil/company.neighborhood')),
                                         TextEntry::make('city')
                                             ->label(__('support::filament/resources/company.infolist.sections.address-information.entries.city'))
                                             ->icon('heroicon-o-building-library')
