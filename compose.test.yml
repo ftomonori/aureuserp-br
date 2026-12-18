@@ -1,7 +1,7 @@
 # 2ª instância de teste do AureusERP com o código do master do fork (ftomonori/aureuserp-br).
 # Imagem construída a partir de docker/production/Dockerfile (instala tudo no build, código vem do GitHub).
-# Atualização (só quando pedido): powershell -File docker/test/deploy-master.ps1 [-Force]
-#   reconstrói a imagem se o master do GitHub mudou, recria o container mantendo o banco e roda as migrations.
+# Atualização (só quando pedido): powershell -File docker/test/deploy-master.ps1 [-Branch <branch>] [-Force]
+#   reconstrói a imagem se a branch (padrão: master) mudou no GitHub, recria o container mantendo o banco e roda as migrations.
 #   A tarefa agendada "AureusERP-BR deploy master" existe, mas fica DESATIVADA.
 # Subir:  docker compose -f compose.test.yml up -d
 # Parar:  docker compose -f compose.test.yml down
@@ -15,10 +15,11 @@ services:
       context: ./docker/production
       args:
         REPO_URL: https://github.com/ftomonori/aureuserp-br.git
-        APP_REF: master
+        APP_REF: ${APP_REF:-master}
         APP_COMMIT: ${APP_COMMIT:-unknown}
       labels:
         app.commit: ${APP_COMMIT:-unknown}
+        app.ref: ${APP_REF:-master}
     image: aureuserp-br:master
     container_name: aureuserp-br
     restart: unless-stopped
