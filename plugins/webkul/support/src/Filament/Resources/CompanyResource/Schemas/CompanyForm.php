@@ -15,6 +15,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Webkul\Partner\Support\BrazilianRegistryLookup;
 use Webkul\Security\Settings\CurrencySettings;
 use Webkul\Support\Models\Country;
 use Webkul\Support\Models\Currency;
@@ -31,6 +32,10 @@ class CompanyForm
                             ->schema([
                                 Section::make(__('support::filament/resources/company.form.sections.company-information.title'))
                                     ->schema([
+                                        BrazilianCompanyFields::taxId(
+                                            __('support::filament/resources/company.form.sections.company-information.fields.tax-id'),
+                                            __('support::filament/resources/company.form.sections.company-information.fields.tax-id-tooltip'),
+                                        ),
                                         TextInput::make('name')
                                             ->label(__('support::filament/resources/company.form.sections.company-information.fields.name'))
                                             ->required()
@@ -40,6 +45,11 @@ class CompanyForm
                                                 'unique' => 'Company name already exists. Please use a unique name.',
                                             ])
                                             ->live(onBlur: true),
+                                        BrazilianCompanyFields::tradeName(),
+                                        BrazilianCompanyFields::stateRegistration(),
+                                        BrazilianCompanyFields::municipalRegistration(),
+                                        BrazilianCompanyFields::taxRegime(),
+                                        BrazilianCompanyFields::cnae(),
                                         TextInput::make('registration_number')
                                             ->label(__('support::filament/resources/company.form.sections.company-information.fields.registration-number'))
                                             ->maxLength(255),
@@ -48,11 +58,6 @@ class CompanyForm
                                             ->unique(ignoreRecord: true)
                                             ->maxLength(255)
                                             ->hintIcon('heroicon-o-question-mark-circle', tooltip: __('The Company ID is a unique identifier for your company.')),
-                                        TextInput::make('tax_id')
-                                            ->label(__('support::filament/resources/company.form.sections.company-information.fields.tax-id'))
-                                            ->unique(ignoreRecord: true)
-                                            ->maxLength(255)
-                                            ->hintIcon('heroicon-o-question-mark-circle', tooltip: __('support::filament/resources/company.form.sections.company-information.fields.tax-id-tooltip')),
                                         TextInput::make('website')
                                             ->url()
                                             ->prefixIcon('heroicon-o-globe-alt')
@@ -65,20 +70,21 @@ class CompanyForm
                                     ->schema([
                                         Group::make()
                                             ->schema([
+                                                BrazilianCompanyFields::zip(__('support::filament/resources/company.form.sections.address-information.fields.zipcode')),
                                                 TextInput::make('street1')
                                                     ->label(__('support::filament/resources/company.form.sections.address-information.fields.street1'))
                                                     ->maxLength(255),
                                                 TextInput::make('street2')
-                                                    ->label(__('support::filament/resources/company.form.sections.address-information.fields.street2')),
-                                                TextInput::make('city')
+                                                    ->label(__('support::filament/resources/company.form.sections.address-information.fields.street2'))
                                                     ->maxLength(255),
-                                                TextInput::make('zip')
-                                                    ->live()
-                                                    ->label(__('support::filament/resources/company.form.sections.address-information.fields.zipcode'))
+                                                BrazilianCompanyFields::neighborhood(),
+                                                TextInput::make('city')
+                                                    ->label(__('support::filament/resources/company.form.sections.address-information.fields.city'))
                                                     ->maxLength(255),
                                                 Select::make('country_id')
                                                     ->label(__('support::filament/resources/company.form.sections.address-information.fields.country'))
                                                     ->relationship(name: 'country', titleAttribute: 'name')
+                                                    ->default(fn (): ?int => BrazilianRegistryLookup::brazilId())
                                                     ->afterStateUpdated(function (Set $set, $state) {
                                                         $set('state_id', null);
 
@@ -218,14 +224,8 @@ class CompanyForm
                                     ]),
                                 Section::make(__('support::filament/resources/company.form.sections.contact-information.title'))
                                     ->schema([
-                                        TextInput::make('phone')
-                                            ->label(__('support::filament/resources/company.form.sections.contact-information.fields.phone'))
-                                            ->maxLength(255)
-                                            ->tel(),
-                                        TextInput::make('mobile')
-                                            ->label(__('support::filament/resources/company.form.sections.contact-information.fields.mobile'))
-                                            ->maxLength(255)
-                                            ->tel(),
+                                        BrazilianCompanyFields::phone('phone', __('support::filament/resources/company.form.sections.contact-information.fields.phone')),
+                                        BrazilianCompanyFields::phone('mobile', __('support::filament/resources/company.form.sections.contact-information.fields.mobile')),
                                         TextInput::make('email')
                                             ->label(__('support::filament/resources/company.form.sections.contact-information.fields.email'))
                                             ->maxLength(255)
