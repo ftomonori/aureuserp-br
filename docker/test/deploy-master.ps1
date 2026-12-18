@@ -1,17 +1,26 @@
 <#
 .SYNOPSIS
-    Atualiza a instancia Docker de teste (http://localhost:8086) quando o master do GitHub muda.
+    Atualiza a instancia Docker de teste (http://localhost:8086) com uma branch do GitHub (padrao: master).
 
 .DESCRIPTION
-    Compara o ultimo commit do master no GitHub com o commit gravado na imagem aureuserp-br:master.
-    Se mudou: reconstroi a imagem, recria o container mantendo o banco e roda as migrations.
+    Compara o ultimo commit da branch no GitHub com o commit gravado na imagem aureuserp-br:master.
+    Se mudou (ou se a imagem e de outra branch): reconstroi a imagem, recria o container mantendo o banco e roda as migrations.
     Se o build falhar, o container atual continua rodando. Log em storage/logs/deploy-master.log.
     Executado a cada 5 minutos pela tarefa agendada "AureusERP-BR deploy master".
 
+.PARAMETER Branch
+    Branch do GitHub a publicar, ex.: claude/minha-feature. Padrao: master.
+
 .PARAMETER Force
     Reconstroi mesmo que o commit nao tenha mudado.
+
+.EXAMPLE
+    powershell -File docker/test/deploy-master.ps1 -Branch claude/minha-feature
 #>
-param([switch]$Force)
+param(
+    [string]$Branch = 'master',
+    [switch]$Force
+)
 
 $ErrorActionPreference = 'Continue'
 
@@ -41,9 +50,9 @@ if ($LASTEXITCODE -ne 0) {
     exit 0
 }
 
-$remoteCommit = ((git ls-remote $repoUrl refs/heads/master) -split '\s+')[0]
+$remoteCommit = ((git ls-remote $repoUrl "refs/heads/$Branch") -split '\s+')[0]
 if (-not $remoteCommit) {
-    Write-DeployLog 'ERRO: nao consegui ler o master no GitHub.'
+    Write-DeployLog "ERRO: nao consegui ler a branch $Branch no GitHub."
     exit 1
 }
 
@@ -57,8 +66,9 @@ if (($remoteCommit -eq $deployedCommit) -and -not $Force) {
     exit 0
 }
 
-Write-DeployLog "Atualizando para $remoteCommit (imagem atual: $deployedCommit)"
+Write-DeployLog "Atualizando para $Branch @ $remoteCommit (imagem atual: $deployedCommit)"
 $env:APP_COMMIT = $remoteCommit
+$env:APP_REF = $Branch
 
 if (-not (Invoke-Logged "docker compose -f $composeFile build app")) {
     Write-DeployLog 'ERRO: build falhou; o container atual continua rodando.'
@@ -91,4 +101,4 @@ if (-not (Invoke-Logged "docker exec -u www-data $containerName php artisan migr
 
 Invoke-Logged 'docker image prune -f --filter "label=app.commit"' | Out-Null
 
-Write-DeployLog "OK: instancia em http://localhost:8086 atualizada para $remoteCommit"
+Write-DeployLog "OK: instancia em http://localhost:8086 atualizada para $Branch @ $remoteCommit"
