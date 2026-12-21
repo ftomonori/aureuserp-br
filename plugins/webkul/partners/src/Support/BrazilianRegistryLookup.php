@@ -49,7 +49,7 @@ class BrazilianRegistryLookup
             return null;
         }
 
-        return static::remember("cnpj:{$cnpj}", function () use ($cnpj) {
+        return static::remember("cnpj:v2:{$cnpj}", function () use ($cnpj) {
             $data = static::get(static::baseUrl()."/cnpj/v1/{$cnpj}");
 
             return $data ? static::mapCnpj($data) : null;
@@ -109,10 +109,9 @@ class BrazilianRegistryLookup
 
         $status = static::clean($data['descricao_situacao_cadastral'] ?? null);
 
-        $phones = array_values(array_filter([
-            static::formatPhone($data['ddd_telefone_1'] ?? null),
-            static::formatPhone($data['ddd_telefone_2'] ?? null),
-        ]));
+        $phones = collect([$data['ddd_telefone_1'] ?? null, $data['ddd_telefone_2'] ?? null])
+            ->map(fn (mixed $phone): ?string => static::formatPhone(is_scalar($phone) ? (string) $phone : null))
+            ->filter();
 
         $zip = preg_replace('/\D/', '', (string) ($data['cep'] ?? ''));
 
@@ -125,8 +124,8 @@ class BrazilianRegistryLookup
             'city'         => static::clean($data['municipio'] ?? null),
             'zip'          => strlen($zip) === 8 ? static::formatCep($zip) : null,
             'state_code'   => static::clean($data['uf'] ?? null),
-            'phone'        => $phones[0] ?? null,
-            'mobile'       => $phones[1] ?? null,
+            'phone'        => $phones->reject(fn (string $phone): bool => static::isMobilePhone($phone))->first(),
+            'mobile'       => $phones->first(fn (string $phone): bool => static::isMobilePhone($phone)),
             'email'        => filled($data['email'] ?? null) ? mb_strtolower(trim($data['email'])) : null,
             'status'       => $status,
             'is_active'    => $status === null || mb_strtoupper($status) === 'ATIVA',
@@ -196,15 +195,35 @@ class BrazilianRegistryLookup
             ->value('id');
     }
 
+    /**
+     * Phone as (99) 9999-9999 (landline) or (99) 99999-9999 (mobile). Mobiles
+     * still registered with 8 digits (first digit 6 to 9, before the ninth
+     * digit was added by Anatel) get the leading 9.
+     */
     public static function formatPhone(?string $value): ?string
     {
         $digits = preg_replace('/\D/', '', (string) $value);
+
+        if (strlen($digits) === 10 && in_array($digits[2], ['6', '7', '8', '9'], true)) {
+            $digits = substr($digits, 0, 2).'9'.substr($digits, 2);
+        }
 
         return match (strlen($digits)) {
             10      => sprintf('(%s) %s-%s', substr($digits, 0, 2), substr($digits, 2, 4), substr($digits, 6)),
             11      => sprintf('(%s) %s-%s', substr($digits, 0, 2), substr($digits, 2, 5), substr($digits, 7)),
             default => null,
         };
+    }
+
+    /**
+     * Brazilian mobiles have 9 digits starting with 9 after the DDD; landlines
+     * have 8 digits starting with 2 to 5.
+     */
+    public static function isMobilePhone(?string $value): bool
+    {
+        $digits = preg_replace('/\D/', '', (string) $value);
+
+        return strlen($digits) === 11 && $digits[2] === '9';
     }
 
     public static function formatCep(string $cep): string

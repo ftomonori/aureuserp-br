@@ -129,8 +129,29 @@ it('returns null and caches nothing when the service fails', function () {
     Http::fake(['brasilapi.com.br/*' => Http::response(['message' => 'not found'], 404)]);
 
     expect(BrazilianRegistryLookup::cnpj('11222333000181'))->toBeNull()
-        ->and(Cache::has('partners:brazil-lookup:cnpj:11222333000181'))->toBeFalse();
+        ->and(Cache::has('partners:brazil-lookup:cnpj:v2:11222333000181'))->toBeFalse();
 });
+
+it('puts each CNPJ phone in the phone or mobile field by its format', function (?string $first, ?string $second, ?string $phone, ?string $mobile) {
+    Http::fake(['brasilapi.com.br/*' => Http::response(brasilApiCnpj([
+        'ddd_telefone_1' => $first,
+        'ddd_telefone_2' => $second,
+    ]))]);
+
+    expect(BrazilianRegistryLookup::cnpj('11222333000181'))->toMatchArray([
+        'phone'  => $phone,
+        'mobile' => $mobile,
+    ]);
+})->with([
+    'landline then mobile'     => ['1123456789', '11987654321', '(11) 2345-6789', '(11) 98765-4321'],
+    'mobile then landline'     => ['11987654321', '1123456789', '(11) 2345-6789', '(11) 98765-4321'],
+    'mobile only'              => ['11987654321', null, null, '(11) 98765-4321'],
+    'landline only'            => ['', '1123456789', '(11) 2345-6789', null],
+    'two landlines'            => ['1123456789', '1133334444', '(11) 2345-6789', null],
+    'two mobiles'              => ['11987654321', '11912345678', null, '(11) 98765-4321'],
+    'mobile without ninth 9'   => ['1187654321', null, null, '(11) 98765-4321'],
+    'formatted mobile'         => ['(21) 99876-5432', null, null, '(21) 99876-5432'],
+]);
 
 it('looks up a CEP and falls back to ViaCEP', function () {
     Http::fake([
