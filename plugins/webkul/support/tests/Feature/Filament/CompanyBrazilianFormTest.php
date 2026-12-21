@@ -105,6 +105,16 @@ it('fills a new company from its CNPJ', function () {
     Notification::assertNotified(__('partners::brazil/document.lookup.cnpj-filled-title'));
 });
 
+it('starts a new company with the Brazilian real as its currency', function () {
+    $real = Currency::query()->where('name', 'BRL')->firstOrFail();
+
+    Livewire::test(CreateCompany::class)
+        ->assertSchemaStateSet([
+            'country_id'  => brazilCountry()->id,
+            'currency_id' => $real->id,
+        ]);
+});
+
 it('puts a CNPJ mobile number in the mobile field and a landline in the phone field', function () {
     Http::fake(['brasilapi.com.br/*' => Http::response(companyBrasilApiCnpj([
         'ddd_telefone_1' => '11987654321',

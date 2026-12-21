@@ -143,7 +143,9 @@ class CompanyForm
                                             ->required()
                                             ->live()
                                             ->preload()
-                                            ->default(fn () => settings(CurrencySettings::class)->default_currency_id ?? Currency::active()->first()?->id)
+                                            ->default(fn (): ?int => Country::find(BrazilianRegistryLookup::brazilId())?->currency_id
+                                                ?? settings(CurrencySettings::class)->default_currency_id
+                                                ?? Currency::active()->first()?->id)
                                             ->createOptionForm([
                                                 Section::make()
                                                     ->schema([
