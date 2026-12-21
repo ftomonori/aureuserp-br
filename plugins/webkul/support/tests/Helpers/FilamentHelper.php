@@ -1,6 +1,9 @@
 <?php
 
 use Filament\Facades\Filament;
+use Filament\Notifications\Livewire\Notifications;
+use Filament\Notifications\Notification;
+use Filament\Notifications\NotificationMailbox;
 use Webkul\Security\Enums\PermissionType;
 use Webkul\Security\Models\User;
 use Webkul\Support\Models\Company;
@@ -61,6 +64,23 @@ class FilamentHelper
         static::bootAdminPanel();
 
         return $user;
+    }
+
+    /**
+     * How many notifications with this title the user sees. The notifications
+     * component keys them by id, so one sent twice with the same id counts once.
+     */
+    public static function visibleNotificationCount(string $title): int
+    {
+        app(NotificationMailbox::class)->flush();
+
+        $notifications = new Notifications;
+        $notifications->mount();
+        $notifications->pullNotificationsFromSession();
+
+        return $notifications->notifications
+            ->filter(fn (Notification $notification): bool => $notification->getTitle() === $title)
+            ->count();
     }
 
     public static function actingAsCompanyUser($companies, array $permissions = [], bool $global = true): User

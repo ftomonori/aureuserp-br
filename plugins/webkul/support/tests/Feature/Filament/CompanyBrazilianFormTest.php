@@ -105,6 +105,55 @@ it('fills a new company from its CNPJ', function () {
     Notification::assertNotified(__('partners::brazil/document.lookup.cnpj-filled-title'));
 });
 
+it('shows the CNPJ filled alert once when the lookup button follows the automatic lookup', function () {
+    Http::fake(['brasilapi.com.br/*' => Http::response(companyBrasilApiCnpj())]);
+
+    Livewire::test(CreateCompany::class)
+        ->fillForm(['tax_id' => '11.222.333/0001-81'])
+        ->callAction(TestAction::make('lookupCnpj')->schemaComponent('tax_id'))
+        ->assertSchemaStateSet(['name' => 'EMPRESA EXEMPLO LTDA']);
+
+    expect(FilamentHelper::visibleNotificationCount(__('partners::brazil/document.lookup.cnpj-filled-title')))->toBe(1);
+});
+
+it('starts a new company with the Brazilian real as its currency', function () {
+    $real = Currency::query()->where('name', 'BRL')->firstOrFail();
+
+    Livewire::test(CreateCompany::class)
+        ->assertSchemaStateSet([
+            'country_id'  => brazilCountry()->id,
+            'currency_id' => $real->id,
+        ]);
+});
+
+it('puts a CNPJ mobile number in the mobile field and a landline in the phone field', function () {
+    Http::fake(['brasilapi.com.br/*' => Http::response(companyBrasilApiCnpj([
+        'ddd_telefone_1' => '11987654321',
+        'ddd_telefone_2' => '1123456789',
+    ]))]);
+
+    Livewire::test(CreateCompany::class)
+        ->fillForm(['tax_id' => '11.222.333/0001-81'])
+        ->assertSchemaStateSet([
+            'phone'  => '(11) 2345-6789',
+            'mobile' => '(11) 98765-4321',
+        ]);
+});
+
+it('leaves the phone field empty when the CNPJ has only a mobile number', function () {
+    Http::fake(['brasilapi.com.br/*' => Http::response(companyBrasilApiCnpj([
+        'ddd_telefone_1' => '11987654321',
+        'ddd_telefone_2' => '',
+    ]))]);
+
+    Livewire::test(CreateCompany::class)
+        ->fillForm(['tax_id' => '11.222.333/0001-81'])
+        ->assertSchemaStateSet([
+            'phone'  => null,
+            'mobile' => '(11) 98765-4321',
+        ]);
+});
+
 it('saves the Brazilian company data and copies the neighborhood to its partner', function () {
     Http::fake();
 

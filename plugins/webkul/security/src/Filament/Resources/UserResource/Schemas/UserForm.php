@@ -169,24 +169,37 @@ class UserForm
                                             ->relationship('allowedCompanies', 'name', fn (Builder $query) => $query->withoutGlobalScope(AllowedCompanyScope::class))
                                             ->multiple()
                                             ->preload()
-                                            ->searchable(),
+                                            ->searchable()
+                                            ->live()
+                                            ->afterStateUpdated(function (?array $state, Get $get, Set $set): void {
+                                                if (! static::isAllowedCompany($get('default_company_id'), $state)) {
+                                                    $set('default_company_id', null);
+                                                }
+                                            }),
                                         Select::make('default_company_id')
                                             ->label(__('security::filament/resources/user.form.sections.multi-company.default-company'))
                                             ->relationship(
                                                 'defaultCompany',
                                                 'name',
-                                                modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state))->withoutGlobalScope(AllowedCompanyScope::class),
+                                                modifyQueryUsing: fn (Builder $query, $state, Get $get) => $query->withTrashed()->where(hide_deleted_unless_selected($state))->withoutGlobalScope(AllowedCompanyScope::class)
+                                                    ->whereKey((array) ($get('allowed_companies') ?? [])),
                                             )
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
                                                 return $record->name.trashed_label_suffix($record);
                                             })
                                             ->disableOptionWhen(fn ($component, $value): bool => is_trashed_option($component, $value))
                                             ->required()
+                                            ->helperText(__('security::filament/resources/user.form.sections.multi-company.default-company-not-allowed'))
                                             ->rule(fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
-                                                $allowed = $get('allowed_companies') ?? [];
-
-                                                if (! empty($value) && ! in_array((string) $value, array_map('strval', (array) $allowed), true)) {
+                                                if (! static::isAllowedCompany($value, $get('allowed_companies'))) {
                                                     $fail(__('security::filament/resources/user.form.sections.multi-company.default-company-not-allowed'));
+                                                }
+                                            })
+                                            ->afterStateUpdated(function ($state, Get $get, Set $set): void {
+                                                $allowedCompanies = (array) ($get('allowed_companies') ?? []);
+
+                                                if (! static::isAllowedCompany($state, $allowedCompanies)) {
+                                                    $set('allowed_companies', [...$allowedCompanies, $state]);
                                                 }
                                             })
                                             ->searchable()
@@ -225,5 +238,17 @@ class UserForm
                     ->columns(3),
             ])
             ->columns(1);
+    }
+
+    /**
+     * An empty default company counts as allowed: "required" reports it instead.
+     */
+    protected static function isAllowedCompany(mixed $companyId, mixed $allowedCompanies): bool
+    {
+        if (blank($companyId)) {
+            return true;
+        }
+
+        return in_array((string) $companyId, array_map('strval', (array) ($allowedCompanies ?? [])), true);
     }
 }

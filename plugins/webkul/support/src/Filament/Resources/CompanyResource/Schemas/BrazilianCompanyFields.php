@@ -146,6 +146,9 @@ class BrazilianCompanyFields
      * Fill the form with Receita Federal data for the CNPJ. When $overwrite is
      * false (automatic lookup on blur) only empty fields are filled, so data
      * typed by the user is never replaced.
+     *
+     * Clicking the lookup button also blurs the field, so both lookups run;
+     * the notifications have fixed ids so the second replaces the first.
      */
     public static function fillFromCnpj(?string $cnpj, Get $get, Set $set, bool $overwrite): void
     {
@@ -153,7 +156,7 @@ class BrazilianCompanyFields
 
         if (! $data) {
             if ($overwrite) {
-                Notification::make()
+                Notification::make('brazil-cnpj-not-found')
                     ->warning()
                     ->title(__('partners::brazil/document.lookup.cnpj-not-found-title'))
                     ->body(__('partners::brazil/document.lookup.cnpj-not-found-body'))
@@ -186,7 +189,7 @@ class BrazilianCompanyFields
         $filled = static::fill($values, $get, $set, $overwrite);
 
         if (! $data['is_active']) {
-            Notification::make()
+            Notification::make('brazil-cnpj-inactive')
                 ->danger()
                 ->persistent()
                 ->title(__('partners::brazil/document.lookup.cnpj-inactive-title', ['status' => $data['status']]))
@@ -195,7 +198,7 @@ class BrazilianCompanyFields
         }
 
         if ($filled) {
-            Notification::make()
+            Notification::make('brazil-cnpj-filled')
                 ->success()
                 ->title(__('partners::brazil/document.lookup.cnpj-filled-title'))
                 ->body(__('support::brazil/company.cnpj-filled-body'))

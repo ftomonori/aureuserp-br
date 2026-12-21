@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Forms\Components\Select;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\URL;
@@ -51,6 +52,39 @@ it('creates a user with a confirmed password through the create form with strict
 
     expect(Hash::check('Strict-pass-123', $user->password))->toBeTrue()
         ->and($user->roles->pluck('id')->all())->toBe([$role->id]);
+});
+
+it('lists only the allowed companies as the default company and shows the rule', function () {
+    FilamentHelper::actingAs(['view_any_security_user', 'create_security_user']);
+
+    $allowedCompany = Company::query()->orderBy('id')->firstOrFail();
+    $otherCompany = CompanyHelper::company();
+
+    Livewire::test(CreateUser::class)
+        ->assertSee(__('security::filament/resources/user.form.sections.multi-company.default-company-not-allowed'))
+        ->fillForm(['allowed_companies' => [$allowedCompany->id]])
+        ->assertFormFieldExists('default_company_id', function (Select $field) use ($allowedCompany, $otherCompany): bool {
+            $options = $field->getOptions();
+
+            return array_key_exists($allowedCompany->id, $options)
+                && ! array_key_exists($otherCompany->id, $options);
+        });
+});
+
+it('clears the default company when it is removed from the allowed companies', function () {
+    FilamentHelper::actingAs(['view_any_security_user', 'create_security_user']);
+
+    $firstCompany = Company::query()->orderBy('id')->firstOrFail();
+    $secondCompany = CompanyHelper::company();
+
+    Livewire::test(CreateUser::class)
+        ->fillForm([
+            'allowed_companies'  => [$firstCompany->id, $secondCompany->id],
+            'default_company_id' => $secondCompany->id,
+        ])
+        ->assertSchemaStateSet(['default_company_id' => $secondCompany->id])
+        ->set('data.allowed_companies', [$firstCompany->id])
+        ->assertSchemaStateSet(['default_company_id' => null]);
 });
 
 it('still rejects a password confirmation that does not match', function () {

@@ -376,7 +376,7 @@ class PartnerForm
 
         if (! $data) {
             if ($overwrite) {
-                Notification::make()
+                Notification::make('brazil-cnpj-not-found')
                     ->warning()
                     ->title(__('partners::brazil/document.lookup.cnpj-not-found-title'))
                     ->body(__('partners::brazil/document.lookup.cnpj-not-found-body'))
@@ -403,7 +403,7 @@ class PartnerForm
         $filled = static::fillEmpty($values, $get, $set, $overwrite);
 
         if (! $data['is_active']) {
-            Notification::make()
+            Notification::make('brazil-cnpj-inactive')
                 ->danger()
                 ->persistent()
                 ->title(__('partners::brazil/document.lookup.cnpj-inactive-title', ['status' => $data['status']]))
@@ -412,7 +412,7 @@ class PartnerForm
         }
 
         if ($filled) {
-            Notification::make()
+            Notification::make('brazil-cnpj-filled')
                 ->success()
                 ->title(__('partners::brazil/document.lookup.cnpj-filled-title'))
                 ->body(__('partners::brazil/document.lookup.cnpj-filled-body'))
