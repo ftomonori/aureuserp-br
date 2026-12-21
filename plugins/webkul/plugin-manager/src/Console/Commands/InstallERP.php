@@ -294,6 +294,10 @@ class InstallERP extends Command
             'currency_id' => $currency->id,
         ]);
 
+        if (! $currency->active) {
+            $currency->update(['active' => true]);
+        }
+
         $this->defaultCurrencyId = $currency->id;
     }
 

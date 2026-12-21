@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -197,6 +198,20 @@ it('fills a new company contact from its CNPJ', function () {
         ]);
 
     Notification::assertNotified(__('partners::brazil/document.lookup.cnpj-filled-title'));
+});
+
+it('shows the CNPJ filled alert once when the lookup button follows the automatic lookup', function () {
+    actingAsContactsUser();
+
+    Http::fake(['brasilapi.com.br/*' => Http::response(brasilApiCnpj())]);
+
+    Livewire::test(CreatePartner::class)
+        ->fillForm(['account_type' => AccountType::COMPANY->value])
+        ->fillForm(['tax_id' => '11.222.333/0001-81'])
+        ->callAction(TestAction::make('lookupCnpj')->schemaComponent('tax_id'))
+        ->assertSchemaStateSet(['name' => 'EMPRESA EXEMPLO LTDA']);
+
+    expect(FilamentHelper::visibleNotificationCount(__('partners::brazil/document.lookup.cnpj-filled-title')))->toBe(1);
 });
 
 it('does not look up the CNPJ of an individual', function () {

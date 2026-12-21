@@ -105,6 +105,17 @@ it('fills a new company from its CNPJ', function () {
     Notification::assertNotified(__('partners::brazil/document.lookup.cnpj-filled-title'));
 });
 
+it('shows the CNPJ filled alert once when the lookup button follows the automatic lookup', function () {
+    Http::fake(['brasilapi.com.br/*' => Http::response(companyBrasilApiCnpj())]);
+
+    Livewire::test(CreateCompany::class)
+        ->fillForm(['tax_id' => '11.222.333/0001-81'])
+        ->callAction(TestAction::make('lookupCnpj')->schemaComponent('tax_id'))
+        ->assertSchemaStateSet(['name' => 'EMPRESA EXEMPLO LTDA']);
+
+    expect(FilamentHelper::visibleNotificationCount(__('partners::brazil/document.lookup.cnpj-filled-title')))->toBe(1);
+});
+
 it('starts a new company with the Brazilian real as its currency', function () {
     $real = Currency::query()->where('name', 'BRL')->firstOrFail();
 

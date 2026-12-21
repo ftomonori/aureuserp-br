@@ -169,7 +169,7 @@ See [Build arguments](#build-arguments) above — `APP_REF`, `REPO_URL`,
 | `APP_URL` | `http://localhost` | Public base URL |
 | `APP_KEY` | _baked_ | Encryption key — override to pin a stable key |
 | `APP_LOCALE` | `en` | Default locale |
-| `APP_CURRENCY` | `USD` | Default currency |
+| `APP_CURRENCY` | `BRL` | Default currency |
 | `APP_TIMEZONE` | `UTC` | Application timezone |
 | `DB_HOST` | `127.0.0.1` | Database host — see [Database modes](#database-modes) |
 | `DB_PORT` | `3306` | Database port |
